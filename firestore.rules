@@ -1,0 +1,245 @@
+rules_version = '2';
+
+// =============================================================================
+// Assumed Data Model — CampusFix AI
+// =============================================================================
+//
+// Collection: complaints
+// Document ID: Auto-generated Firestore document ID ({complaintId})
+// Fields (16 required on create + 3 optional validated AI fields; admin updates limited to status + updatedAt; deletes forbidden):
+//   - trackingId: string (required, 5..40 chars) - Public-facing tracking code (immutable)
+//   - uid: string (required, 1..128 chars, must equal request.auth.uid) - Owner UID (immutable)
+//   - studentEmail: string (required, 0..200 chars) - Submitter email (immutable)
+//   - studentName: string (required, 2..120 chars) - Submitter display name (immutable)
+//   - contactInfo: string (required, 0..120 chars) - Optional contact info (empty string if omitted, immutable)
+//   - title: string (required, 5..200 chars) - Short issue summary (immutable)
+//   - description: string (required, 15..3000 chars) - Detailed issue description (immutable)
+//   - building: string (required, 1..120 chars) - Campus building/area (immutable)
+//   - locationDetails: string (required, 3..200 chars) - Specific room/floor/landmark (immutable)
+//   - category: string (required, 1..80 chars) - Issue category (immutable)
+//   - hasPhotoAttachment: bool (required) - Whether a photo was attached (immutable)
+//   - photoName: string | null (required, null or <= 255 chars) - Attachment filename (immutable)
+//   - photoUrl: string | null (required, null or <= 1000 chars) - Attachment URL (immutable)
+//   - status: string (required, must equal 'open' on create; ['open', 'in_progress', 'resolved'] on admin update) - Workflow status
+//   - createdAt: timestamp (required, must equal request.time on create, immutable) - Server creation time
+//   - updatedAt: timestamp (required, must equal request.time on create and admin update) - Server update time
+//   - priority: string (optional on create, ['Low', 'Medium', 'High'], immutable) - AI-assigned priority level
+//   - aiAnalysis: map (optional on create, strict 5-key Gemini analysis object, immutable):
+//       - category: string (enum of 7 complaint categories)
+//       - priority: string (['Low', 'Medium', 'High'], must match top-level priority)
+//       - department: string (2..120 chars)
+//       - suggestedAction: string (5..400 chars)
+//       - summary: string (5..400 chars)
+//   - aiAnalysisStatus: string (optional on create, ['completed', 'unavailable'], immutable) - AI triage outcome
+//
+// Collection: admins
+// Document ID: Firebase Auth UID ({adminUid})
+//   - Manually provisioned via Firebase Console or Admin SDK.
+//   - Authenticated users may `get` only their own `/admins/{request.auth.uid}` document
+//     to verify admin allowlist membership; all list and write operations are denied.
+//
+// Collection: users (and all other paths)
+//   - Explicitly denied to prevent client-side privilege escalation or PII exposure.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    // Verify that the request comes from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Verify that the authenticated user is an authorized admin via either a
+    // Firebase Auth custom claim or a server-provisioned /admins/{uid} document.
+    function isAdmin() {
+      return isAuthenticated() &&
+        (('admin' in request.auth.token && request.auth.token.admin == true) ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Verify that the authenticated user owns the existing document via its uid field
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Validate that a value is a string within [minLen, maxLen] characters
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate that a value is either null or a string up to maxLen characters
+    function isNullableString(value, maxLen) {
+      return value == null ||
+        (value is string && value.size() <= maxLen);
+    }
+
+    // Validate that a timestamp was populated by the server (serverTimestamp())
+    function isServerTimestamp(value) {
+      return value is timestamp && value == request.time;
+    }
+
+    // =========================================================================
+    // Domain Validators
+    // =========================================================================
+
+    // Strict schema, enum, and size validation for the optional Gemini AI analysis map.
+    function isValidAiAnalysisMap(ai) {
+      let aiFields = [
+        'category',
+        'priority',
+        'department',
+        'suggestedAction',
+        'summary'
+      ];
+
+      return ai is map &&
+        ai.keys().hasOnly(aiFields) &&
+        ai.keys().hasAll(aiFields) &&
+        ai.category is string &&
+        ai.category in [
+          'Electrical',
+          'Plumbing',
+          'IT & Wi-Fi',
+          'Classroom & Furniture',
+          'Cleanliness & Sanitation',
+          'Safety & Security',
+          'Other'
+        ] &&
+        ai.priority is string &&
+        ai.priority in ['Low', 'Medium', 'High'] &&
+        validStringLength(ai.department, 2, 120) &&
+        validStringLength(ai.suggestedAction, 5, 400) &&
+        validStringLength(ai.summary, 5, 400);
+    }
+
+    // Strict schema, type, ownership, and size validation for new complaints.
+    // Using an explicit allowlist prevents arbitrary fields or role/admin flags.
+    function isValidComplaint(data) {
+      let requiredFields = [
+        'trackingId',
+        'uid',
+        'studentEmail',
+        'studentName',
+        'contactInfo',
+        'title',
+        'description',
+        'building',
+        'locationDetails',
+        'category',
+        'hasPhotoAttachment',
+        'photoName',
+        'photoUrl',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ];
+
+      let allowedFields = [
+        'trackingId',
+        'uid',
+        'studentEmail',
+        'studentName',
+        'contactInfo',
+        'title',
+        'description',
+        'building',
+        'locationDetails',
+        'category',
+        'hasPhotoAttachment',
+        'photoName',
+        'photoUrl',
+        'status',
+        'createdAt',
+        'updatedAt',
+        'priority',
+        'aiAnalysis',
+        'aiAnalysisStatus'
+      ];
+
+      return data.keys().hasOnly(allowedFields) &&
+        data.keys().hasAll(requiredFields) &&
+        validStringLength(data.trackingId, 5, 40) &&
+        validStringLength(data.uid, 1, 128) &&
+        data.uid == request.auth.uid &&
+        validStringLength(data.studentEmail, 0, 200) &&
+        validStringLength(data.studentName, 2, 120) &&
+        validStringLength(data.contactInfo, 0, 120) &&
+        validStringLength(data.title, 5, 200) &&
+        validStringLength(data.description, 15, 3000) &&
+        validStringLength(data.building, 1, 120) &&
+        validStringLength(data.locationDetails, 3, 200) &&
+        validStringLength(data.category, 1, 80) &&
+        data.hasPhotoAttachment is bool &&
+        isNullableString(data.photoName, 255) &&
+        isNullableString(data.photoUrl, 1000) &&
+        data.status is string &&
+        data.status == 'open' &&
+        isServerTimestamp(data.createdAt) &&
+        isServerTimestamp(data.updatedAt) &&
+        (!('priority' in data) || (data.priority is string && data.priority in ['Low', 'Medium', 'High'])) &&
+        (!('aiAnalysisStatus' in data) || (data.aiAnalysisStatus is string && data.aiAnalysisStatus in ['completed', 'unavailable'])) &&
+        (!('aiAnalysis' in data) || (isValidAiAnalysisMap(data.aiAnalysis) && 'priority' in data && data.priority == data.aiAnalysis.priority)) &&
+        (!('aiAnalysisStatus' in data && data.aiAnalysisStatus == 'completed') || ('aiAnalysis' in data && 'priority' in data && data.priority == data.aiAnalysis.priority)) &&
+        (!('aiAnalysisStatus' in data && data.aiAnalysisStatus == 'unavailable') || (!('aiAnalysis' in data) && !('priority' in data)));
+    }
+
+    // Strict validation for admin complaint status updates.
+    // Only `status` and `updatedAt` may change; all other fields remain immutable.
+    function isValidAdminStatusUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        'status' in request.resource.data &&
+        'updatedAt' in request.resource.data &&
+        request.resource.data.status is string &&
+        request.resource.data.status in ['open', 'in_progress', 'resolved'] &&
+        isServerTimestamp(request.resource.data.updatedAt);
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // Student-submitted campus maintenance complaints
+    match /complaints/{complaintId} {
+      // Students may read (get and list) only their own complaint documents.
+      // Admins may read all complaint documents across campus.
+      allow read: if isDocOwner() || isAdmin();
+
+      // Authenticated students may create a complaint only for their own UID,
+      // initialized to 'open' status, with strict field/type/size/timestamp checks.
+      allow create: if isAuthenticated() && isValidComplaint(request.resource.data);
+
+      // Only authorized admins may update complaints, and only `status` + `updatedAt`.
+      allow update: if isAdmin() && isValidAdminStatusUpdate();
+
+      // No client (student or admin) may delete submitted complaints.
+      allow delete: if false;
+    }
+
+    // Admin allowlist: manually provisioned in Firebase Console or via Admin SDK.
+    // Signed-in users may only check whether their own UID exists in /admins.
+    match /admins/{adminUid} {
+      allow get: if isAuthenticated() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Explicitly block client reads/writes to user profile documents
+    // so users cannot create or update documents to self-assign roles or leak PII.
+    match /users/{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Default Deny Fallback
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

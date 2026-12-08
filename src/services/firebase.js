@@ -13,14 +13,20 @@ const firebaseConfig = {
 }
 
 /**
- * True when real Firebase environment variables have been provided in .env.
+ * True when real Firebase environment variables have been provided in .env.local (or .env).
  * Prevents Firebase SDK from throwing auth/invalid-api-key before setup.
  */
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey &&
-    firebaseConfig.projectId &&
-    !firebaseConfig.apiKey.startsWith('your_')
-)
+const requiredFirebaseKeys = [
+  firebaseConfig.apiKey,
+  firebaseConfig.authDomain,
+  firebaseConfig.projectId,
+  firebaseConfig.appId,
+]
+
+export const isFirebaseConfigured = requiredFirebaseKeys.every((value) => {
+  const normalized = String(value || '').trim().toLowerCase()
+  return Boolean(normalized) && !normalized.startsWith('your_')
+})
 
 let app = null
 let auth = null
@@ -34,7 +40,7 @@ if (isFirebaseConfigured) {
   storage = getStorage(app)
 } else if (import.meta.env.DEV) {
   console.info(
-    '[CampusFix AI] Firebase is not configured yet. Copy .env.example to .env and add your Firebase keys when ready.'
+    '[CampusFix AI] Firebase is not configured yet. Copy .env.example to .env.local and add your Firebase web app config when ready.'
   )
 }
 

@@ -5,13 +5,46 @@
 ---
 
 ## Current Stage
-**Stage 3 (Persistence Fix Verified) — Completed** (December 7, 2026)
+**Stage 7: Secure Gemini AI Complaint Analysis — Implemented (Pending `GEMINI_API_KEY` + Updated Rules Publish)** (December 8, 2026)
 
-*(Stage 3 Prototype built December 7, 2026; Stage 2 Landing Redesign completed December 7, 2026; Stage 1 Setup completed December 6, 2026)*
+*(Stage 6 Admin Dashboard completed December 8, 2026; Stage 5 Firestore Storage completed December 8, 2026; Stage 4 Auth completed December 7, 2026; Stage 3 Prototype completed December 7, 2026; Stage 2 Landing Redesign completed December 7, 2026; Stage 1 Setup completed December 6, 2026)*
 
 ---
 
 ## 1. Features Completed
+
+### Stage 7 (Secure Gemini AI Complaint Analysis)
+- Implemented `POST /api/analyze-complaint` in `api/analyze-complaint.js` for Vercel serverless deployment using `process.env.GEMINI_API_KEY` strictly on the server (with `x-goog-api-key` header, 12s timeout, JSON schema response, and strict server-side validation for `category`, `priority` in `Low`/`Medium`/`High`, `department`, `suggestedAction`, `summary`).
+- Hardened `src/services/aiService.js` (`analyzeComplaint`, `validateAiAnalysisResult`) with 15s client timeout, content-type guard, strict output validation, and non-blocking graceful fallback (`{ available: false, analysis: null, error }`).
+- Added duplicate-submit protection (`isSubmittingRef`) in `ReportIssuePage.jsx` and integrated AI analysis into complaint submission without blocking Firestore/localStorage saves when Gemini is unavailable.
+- Stored optional validated AI fields (`priority`, `aiAnalysis`, `aiAnalysisStatus`) in `firestoreComplaintService.js` and `complaintService.js` (never pretending AI succeeded when unavailable).
+- Created reusable `src/components/complaints/AiAnalysisPanel.jsx` (`PriorityBadge` + `AiAnalysisPanel`) and integrated it across `SubmissionSuccessCard.jsx`, `ReportIssuePage.jsx`, `TrackComplaintModal.jsx`, and `AdminDashboardPage.jsx`.
+- Updated `firestore.rules` (via `firestore-rules-author`) with `isValidAiAnalysisMap()` and optional AI field consistency checks while preserving student ownership and admin-only `['status', 'updatedAt']` updates.
+- Verified `node --check api/analyze-complaint.js`, `npm run lint` (`0 warnings, 0 errors` across 32 files), and `npm run build` (`71 modules transformed`, 211ms).
+
+### Stage 6 (Functional Admin Dashboard & Admin Security Rules)
+- Added trusted admin authorization (`checkIsAdmin` in `src/services/authService.js`) checking Firebase Auth custom claims (`admin === true`) or a manually provisioned `/admins/{uid}` Firestore document, failing closed (`false`) if unauthenticated or unauthorized.
+- Exposed `isAdmin` and `adminLoading` in `AuthContext` (`src/context/AuthContext.jsx` & `src/context/authContextObject.js`).
+- Added `listAllFirestoreComplaints()` and `updateFirestoreComplaintStatus()` (`open`, `in_progress`, `resolved` + `updatedAt: serverTimestamp()`) in `src/services/firestoreComplaintService.js`, plus optional `priority` field mapping.
+- Created `src/components/auth/AdminRoute.jsx` protecting `/admin` (shows loading check, redirects unauthenticated users to `/login`, and renders a `403 // Admin Access Required` screen for non-admin accounts).
+- Built `src/pages/AdminDashboardPage.jsx` displaying real Firestore complaints with search, status/category filters, status summary counts, priority (if present), and Open / In Progress / Resolved status update controls.
+- Updated `Navbar.jsx` to show the `Admin` link only for verified admins, and updated `TrackComplaintModal.jsx` to sync `selectedComplaint` with fresh Firestore status updates when reopened.
+- Updated `firestore.rules` (via `firestore-rules-author`) to add `isAdmin()`, `isValidAdminStatusUpdate()` (restricting updates strictly to `status` and `updatedAt` with `serverTimestamp()`), `allow get` on `/admins/{request.auth.uid}` (denying list/writes), and preserving student-only reads/creates on `/complaints`. *(Updated rules pending manual publish in Firebase Console.)*
+
+### Stage 5 (Firestore Complaint Storage & Security Rules)
+- Created `src/services/firestoreComplaintService.js` (`createFirestoreComplaint`, `listStudentFirestoreComplaints`, `getFirestoreErrorMessage`) saving complaints to Cloud Firestore `complaints` collection with authenticated `uid`, `status: 'open'`, `serverTimestamp()` (`createdAt`, `updatedAt`), and no base64 image data (`hasPhotoAttachment`, `photoName`, `photoUrl: null`).
+- Updated `src/services/complaintService.js` (`createComplaint`, `loadComplaintsWithStatus`, `listComplaints`, `findComplaintByTrackingId`) to write to Firestore when signed in, load the logged-in student's Firestore complaints (`where('uid', '==', uid)` sorted client-side), preserve existing `localStorage` data without deleting or auto-migrating it (filtering UID-tagged local items by `uid` while keeping legacy untagged items intact), and fall back safely to `localStorage` with `cloudSaved: false` + `cloudError` if Firestore fails.
+- Updated `SubmissionSuccessCard.jsx`, `ReportIssuePage.jsx`, and `TrackComplaintModal.jsx` to show accurate cloud vs. local fallback status, display explicit Firestore errors on failure (never falsely showing cloud-save success), and preserve local photo previews until Firebase Storage is configured.
+- Authored `firestore.rules` (`rules_version = '2';`) restricting `complaints` reads/creates strictly to `request.auth.uid`, enforcing 16-field schema/type/size validation and `serverTimestamp()`, blocking updates/deletes, and denying `users`/`admins`/all other paths to prevent privilege escalation. *(Pending manual publish in Firebase Console.)*
+- Verified `npm run lint` (`0 warnings, 0 errors` across 29 files) and `vite build` (`67 modules transformed`, built in 222ms).
+
+### Stage 4 (Firebase Email/Password Authentication)
+- Configured `.env.local` (gitignored) with project `campus-fix-ai` Firebase Web App keys and hardened `src/services/firebase.js` env validation.
+- Implemented `src/services/authService.js` using the Firebase modular SDK (`createUserWithEmailAndPassword`, `signInWithEmailAndPassword`, `signOut`, `updateProfile`, `setPersistence` with `browserLocalPersistence`) plus friendly error mapping (`getAuthErrorMessage`).
+- Added shared session state via `src/context/authContextObject.js`, `src/context/AuthContext.jsx` (`AuthProvider` using `onAuthStateChanged`), and `src/hooks/useAuth.js` so login state persists across page refreshes.
+- Built `/login` and `/register` (`src/pages/AuthPage.jsx`) with validation (full name, email format, 6+ char password, confirm password, show/hide toggle) matching the dark graphite + electric lime UI.
+- Built `src/components/auth/ProtectedRoute.jsx` protecting `/report` from unauthenticated access (shows session verification state while loading and redirects back to `/report` after sign-in).
+- Updated `Navbar.jsx` to show the signed-in student badge + Logout button (or Login link when signed out), and pre-filled `ReportIssuePage.jsx` name/email from the signed-in user while preserving `localStorage` complaint persistence.
 
 ### Stage 3 Persistence Debug & Fix
 - **Root Cause Identified:** `complaintService.js` was saving complaints to `localStorage` (`campusfix_complaints_v1`) via `localStorage.setItem()`, and the key/array-prepend logic was consistent, **but no UI component called `listComplaints()` or `getComplaintByTrackingId()` on load**—and the `Track Complaint` modal only showed a static placeholder notice. Refreshing `/report` reset component state and left no way to view or retrieve saved complaints.
@@ -67,6 +100,50 @@
 
 ## 2. Files Created or Modified
 
+### Stage 7
+- `api/analyze-complaint.js` — Server-side Vercel endpoint calling Gemini REST API (`gemini-2.5-flash`) with strict JSON schema validation.
+- `src/services/aiService.js` — Client wrapper with timeout, JSON response validation, and honest unavailable fallback.
+- `src/components/complaints/AiAnalysisPanel.jsx` — Reusable AI triage display and `PriorityBadge` (`Low`, `Medium`, `High`) + unavailable notice.
+- `src/services/firestoreComplaintService.js` & `src/services/complaintService.js` — Persist optional AI fields (`priority`, `aiAnalysis`, `aiAnalysisStatus`) and surface `aiError`.
+- `src/pages/ReportIssuePage.jsx` — Runs AI triage on submit, prevents duplicate submissions via `isSubmittingRef`, and renders AI results in student complaint cards.
+- `src/components/complaints/SubmissionSuccessCard.jsx`, `src/components/complaints/TrackComplaintModal.jsx`, `src/pages/AdminDashboardPage.jsx` — Display AI triage details or honest AI-unavailable indicators.
+- `firestore.rules` — Added strict optional AI field validation (`isValidAiAnalysisMap`) without weakening ownership or admin update rules.
+- `PROJECT_PROGRESS.md` — Updated with Stage 7 details.
+
+### Stage 6
+- `src/services/authService.js` — Added `checkIsAdmin(user)` checking custom claims and server-protected `/admins/{uid}`.
+- `src/context/authContextObject.js` & `src/context/AuthContext.jsx` — Added `isAdmin` and `adminLoading` state.
+- `src/services/firestoreComplaintService.js` — Added `listAllFirestoreComplaints()`, `updateFirestoreComplaintStatus()`, and `priority` mapping.
+- `src/components/auth/AdminRoute.jsx` — Admin-only route guard with 403 restriction screen.
+- `src/pages/AdminDashboardPage.jsx` — Live Firestore admin maintenance queue with filters and status updates.
+- `src/App.jsx` — Registered protected `/admin` route.
+- `src/components/layout/Navbar.jsx` — Added conditional `Admin` nav link for verified admins.
+- `src/components/complaints/TrackComplaintModal.jsx` — Synced `selectedComplaint` with refreshed Firestore status on reopen.
+- `firestore.rules` — Added `isAdmin()`, `isValidAdminStatusUpdate()`, and self-only `/admins/{adminUid}` `get` rule.
+- `PROJECT_PROGRESS.md` — Updated with Stage 6 details.
+
+### Stage 5
+- `src/services/firestoreComplaintService.js` — Modular Firestore `addDoc`, `getDocs`, `query`, `where`, and `serverTimestamp()` complaint operations.
+- `src/services/complaintService.js` — Orchestrates Firestore persistence, explicit error/localStorage fallback, and merging with preserved localStorage complaints.
+- `src/components/complaints/SubmissionSuccessCard.jsx` — Displays Cloud Firestore confirmation vs. explicit Firestore failure + local fallback alert.
+- `src/pages/ReportIssuePage.jsx` — Passes authenticated `uid`/`email`, loads student Firestore + local history, and surfaces Firestore errors clearly.
+- `src/components/complaints/TrackComplaintModal.jsx` — Queries signed-in student's Firestore tickets + preserved localStorage complaints.
+- `firestore.rules` — Production Firestore Security Rules enforcing owner-only reads/creates, schema checks, and privilege lockout.
+- `PROJECT_PROGRESS.md` — Updated with Stage 5 details.
+
+### Stage 4
+- `.env.example` — Updated setup instructions for `.env.local`.
+- `src/services/firebase.js` — Hardened case-insensitive env placeholder validation for Firebase Web SDK init.
+- `src/services/authService.js` — Student registration, login, logout, persistent session setup, and Firebase error translation.
+- `src/context/authContextObject.js` & `src/context/AuthContext.jsx` — Shared React Context subscribing to `onAuthStateChanged`.
+- `src/hooks/useAuth.js` — Updated hook to read shared `AuthContext`.
+- `src/components/auth/ProtectedRoute.jsx` — Route guard for student-only pages (`/report`).
+- `src/pages/AuthPage.jsx` — Student Login & Registration page with inline validation.
+- `src/components/layout/Navbar.jsx` — Auth-aware navigation (student badge + Logout when signed in; Login when signed out).
+- `src/pages/ReportIssuePage.jsx` — Pre-fills empty name/contact fields from the authenticated Firebase user while preserving `localStorage` persistence.
+- `src/App.jsx` — Wrapped routes in `AuthProvider`, added `/login` and `/register`, and protected `/report`.
+- `PROJECT_PROGRESS.md` — Updated with Stage 4 details.
+
 ### Stage 3
 - `src/components/complaints/TrackComplaintModal.jsx` — Added interactive localStorage Tracking ID search and recent saved-complaints list modal.
 - `src/App.jsx` — Wired `TrackComplaintModal` for `Track Complaint` actions.
@@ -116,18 +193,10 @@
 ---
 
 ## 3. Features Still Pending
-- **Stage 4: Student Complaint Tracking Portal**
-  - Build `/track` page allowing students to search complaints by Tracking ID (`getComplaintByTrackingId`) and view live status from `localStorage` (before Firestore swap).
-- **Stage 5: Firebase Project Connection & Authentication**
-  - Create `.env` from `.env.example` with real Firebase Web App credentials.
-  - Build Login / Register UI (`src/pages/LoginPage.jsx`) and auth service (`src/services/authService.js`).
-  - Swap `complaintService.js` `localStorage` adapter for Firestore + Firebase Storage.
-- **Stage 6: Secure Gemini AI Triage Backend**
-  - Configure `GEMINI_API_KEY` on the server (`.env.local` for `vercel dev` and Vercel Project Settings).
-  - Implement AI categorization, urgency scoring, and safety flags inside `api/analyze-complaint.js`.
-- **Stage 7: Admin Maintenance Dashboard & Security Rules / Vercel Deployment**
-  - Build staff/admin maintenance queue and status management dashboard.
-  - Author `firestore.rules` and `storage.rules` and deploy to Vercel.
+- **Stage 7 Manual Steps:** Publish updated `firestore.rules` in Firebase Console, add server-only `GEMINI_API_KEY` (in `.env.local` for `vercel dev` and Vercel Project Settings), and test live AI analysis via `vercel dev` / Vercel deployment.
+- **Stage 8: Firebase Storage Photo Upload Integration & Vercel Deployment**
+  - Configure Firebase Storage (`storage.rules`) and upload complaint photos in `complaintService.js`, saving `photoUrl` to Firestore.
+  - Deploy production app + `/api/*` functions to Vercel.
 
 ---
 
@@ -161,8 +230,10 @@ npm run build
 ---
 
 ## 6. Exact Instructions for Continuing Development from This Stage
-1. **Do not recreate the base setup, landing page, or `/report` flow**—they are built and verified (`npm run lint` and `npm run build` pass).
-2. **Next step (Stage 4 — Complaint Tracking Portal or Stage 5 — Firebase Connection):**
-   - To add student tracking right away using the existing `localStorage` data, create `src/pages/TrackComplaintPage.jsx` using `getComplaintByTrackingId` from `src/services/complaintService.js` and link **Track Complaint** buttons to `/track`.
-   - When ready for Firebase, copy `.env.example` to `.env`, add `VITE_FIREBASE_*` keys, and replace only the internal read/write functions in `src/services/complaintService.js` with Firestore + Firebase Storage (the async function signatures stay the same).
-3. After completing the next stage, run `npm run lint` and `npm run build` before updating this `PROJECT_PROGRESS.md` file.
+1. **Manual Setup (to test Gemini AI + updated Firestore rules live):**
+   - Open **Firebase Console → Project `campus-fix-ai` → Firestore Database → Rules**, paste the updated `firestore.rules`, and click **Publish**.
+   - Add `GEMINI_API_KEY=<your-gemini-api-key>` (no `VITE_` prefix) to `.env.local` for local testing with `vercel dev` (or to Vercel Project Settings → Environment Variables for deployment).
+   - Submit a complaint via `vercel dev` (so `/api/analyze-complaint` runs) and verify AI triage (`category`, `priority`, `department`, `suggestedAction`, `summary`) appears in both the student receipt/list and `/admin`.
+2. **Next step (Stage 8 — Firebase Storage + Production Deployment):**
+   - Configure `storage.rules` and upload `imageFile` in `complaintService.js` to populate `photoUrl`, then deploy to Vercel.
+3. After completing the next stage, run `npm run lint` and `npm run build` before updating `PROJECT_PROGRESS.md`.

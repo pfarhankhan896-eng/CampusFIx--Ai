@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StatusBadge from '../components/common/StatusBadge'
+import AiAnalysisPanel, {
+  PriorityBadge,
+} from '../components/complaints/AiAnalysisPanel'
 import SubmissionSuccessCard from '../components/complaints/SubmissionSuccessCard'
+import { useAuth } from '../hooks/useAuth'
+import { analyzeComplaint } from '../services/aiService'
 import {
   createComplaint,
-  listComplaints,
+  loadComplaintsWithStatus,
 } from '../services/complaintService'
 import {
   CAMPUS_BUILDINGS,
@@ -71,7 +76,12 @@ function validateComplaintForm(values) {
 }
 
 export default function ReportIssuePage() {
-  const [form, setForm] = useState(INITIAL_FORM)
+  const { user } = useAuth()
+  const [form, setForm] = useState(() => ({
+    ...INITIAL_FORM,
+    studentName: user?.displayName || '',
+    contactInfo: user?.email || '',
+  }))
   const [errors, setErrors] = useState({})
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('')
@@ -80,21 +90,25 @@ export default function ReportIssuePage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submittedComplaint, setSubmittedComplaint] = useState(null)
   const [savedComplaints, setSavedComplaints] = useState([])
+  const [cloudLoadError, setCloudLoadError] = useState('')
 
   const fileInputRef = useRef(null)
+  const isSubmittingRef = useRef(false)
 
-  // Hydrate previously submitted complaints from localStorage on load
+  // Hydrate student complaints from Firestore (+ preserved localStorage items)
   useEffect(() => {
     let active = true
-    listComplaints().then((items) => {
-      if (active) {
-        setSavedComplaints(items)
+    loadComplaintsWithStatus({ uid: user?.uid }).then(
+      ({ complaints, cloudError }) => {
+        if (!active) return
+        setSavedComplaints(complaints)
+        setCloudLoadError(cloudError || '')
       }
-    })
+    )
     return () => {
       active = false
     }
-  }, [])
+  }, [user?.uid])
 
   // Clean up preview Object URLs to prevent browser memory leaks
   useEffect(() => {
@@ -157,6 +171,7 @@ export default function ReportIssuePage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (isSubmittingRef.current) return
     setSubmitError('')
 
     const validationErrors = validateComplaintForm(form)
@@ -165,11 +180,31 @@ export default function ReportIssuePage() {
       return
     }
 
+    isSubmittingRef.current = true
     setIsSubmitting(true)
     try {
-      const savedComplaint = await createComplaint(form, photoFile)
-      const updatedComplaints = await listComplaints()
-      setSavedComplaints(updatedComplaints)
+      const aiResult = await analyzeComplaint({
+        title: form.title,
+        description: form.description,
+        building: form.building,
+        locationDetails: form.locationDetails,
+        category: form.category,
+      })
+
+      const savedComplaint = await createComplaint(
+        form,
+        photoFile,
+        {
+          uid: user?.uid,
+          email: user?.email || '',
+        },
+        aiResult
+      )
+      const { complaints, cloudError } = await loadComplaintsWithStatus({
+        uid: user?.uid,
+      })
+      setSavedComplaints(complaints)
+      setCloudLoadError(cloudError || '')
       setSubmittedComplaint(savedComplaint)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (error) {
@@ -177,12 +212,17 @@ export default function ReportIssuePage() {
         error?.message || 'Unable to submit your complaint. Please try again.'
       )
     } finally {
+      isSubmittingRef.current = false
       setIsSubmitting(false)
     }
   }
 
   const handleReset = () => {
-    setForm(INITIAL_FORM)
+    setForm({
+      ...INITIAL_FORM,
+      studentName: user?.displayName || '',
+      contactInfo: user?.email || '',
+    })
     setErrors({})
     handleRemovePhoto()
     setSubmitError('')
@@ -219,8 +259,8 @@ export default function ReportIssuePage() {
                 </p>
               </div>
 
-              <span className="rounded-full border border-white/15 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] font-medium tracking-wider text-zinc-300 uppercase">
-                Prototype Mode // LocalStorage
+              <span className="rounded-full border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-3 py-1.5 font-mono text-[11px] font-medium tracking-wider text-[#b8ff29] uppercase">
+                Cloud Firestore + Local Backup
               </span>
             </div>
 
@@ -528,8 +568,8 @@ export default function ReportIssuePage() {
               {/* Footer / Submit */}
               <div className="flex flex-col-reverse items-stretch justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
                 <p className="font-mono text-[11px] text-zinc-500">
-                  Local prototype storage • Firebase & Gemini connect in later
-                  stages
+                  Gemini AI triages urgency on submit • Saved to Cloud Firestore
+                  under your UID
                 </p>
 
                 <button
@@ -537,14 +577,16 @@ export default function ReportIssuePage() {
                   disabled={isSubmitting}
                   className="cursor-pointer rounded-xl bg-[#b8ff29] px-7 py-3.5 text-sm font-extrabold tracking-wide text-black uppercase shadow-[0_0_28px_rgba(184,255,41,0.35)] transition hover:bg-[#c8ff57] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Submitting Report...' : 'Submit Complaint →'}
+                  {isSubmitting
+                    ? 'Analyzing & Submitting...'
+                    : 'Submit Complaint →'}
                 </button>
               </div>
             </form>
           </>
         )}
 
-        {/* Persisted Local Complaints List (hydrates from localStorage on reload) */}
+        {/* Student Complaints List (Firestore + preserved localStorage items) */}
         <section
           aria-labelledby="saved-complaints-heading"
           className="mt-10 rounded-2xl border border-white/10 bg-[#0d0f14] p-6 sm:p-8"
@@ -555,34 +597,52 @@ export default function ReportIssuePage() {
                 id="saved-complaints-heading"
                 className="font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase"
               >
-                Saved Complaints on This Browser ({savedComplaints.length})
+                Your Submitted Complaints ({savedComplaints.length})
               </h2>
               <p className="mt-1 text-xs text-zinc-400">
-                Loaded from <code>localStorage</code> so your submitted tickets
-                persist across page refreshes.
+                Loaded from Cloud Firestore for your signed-in account, alongside
+                any existing browser-saved tickets.
               </p>
             </div>
             <span className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-zinc-400 uppercase">
-              LocalStorage Prototype
+              Firestore + Local History
             </span>
           </div>
 
+          {cloudLoadError && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-200"
+            >
+              <span className="font-bold text-rose-300">FIRESTORE ERROR:</span>{' '}
+              {cloudLoadError}
+            </div>
+          )}
+
           {savedComplaints.length === 0 ? (
             <p className="mt-4 text-sm text-zinc-500">
-              No complaints saved on this browser yet. Submit the form above to
-              create your first ticket.
+              No complaints found yet. Submit the form above to create your
+              first ticket.
             </p>
           ) : (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {savedComplaints.map((item) => (
                 <article
-                  key={item.trackingId}
+                  key={item.trackingId || item.id}
                   className="rounded-xl border border-white/10 bg-[#08090c] p-4"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#b8ff29]">
-                      {item.trackingId}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#b8ff29]">
+                        {item.trackingId}
+                      </span>
+                      <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9px] text-zinc-400 uppercase">
+                        {item.storageMode === 'firestore'
+                          ? 'Cloud'
+                          : 'Local'}
+                      </span>
+                      <PriorityBadge priority={item.priority} />
+                    </div>
                     <StatusBadge status={item.status} />
                   </div>
                   <h3 className="mt-2 text-sm font-semibold text-white">
@@ -591,6 +651,21 @@ export default function ReportIssuePage() {
                   <p className="mt-1 font-mono text-[11px] text-zinc-400">
                     {item.building} — {item.locationDetails}
                   </p>
+                  {item.photoName && (
+                    <p className="mt-1.5 font-mono text-[10px] text-zinc-500">
+                      Photo attached: {item.photoName}
+                    </p>
+                  )}
+                  {(item.aiAnalysis || item.aiAnalysisStatus === 'unavailable') && (
+                    <div className="mt-3">
+                      <AiAnalysisPanel
+                        aiAnalysis={item.aiAnalysis}
+                        aiAnalysisStatus={item.aiAnalysisStatus}
+                        aiError={item.aiError}
+                        compact
+                      />
+                    </div>
+                  )}
                   <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 font-mono text-[10px] text-zinc-500">
                     <span>
                       {item.category} • {item.studentName}

@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate } from '../../utilities/formatDate'
 import StatusBadge from '../common/StatusBadge'
+import AiAnalysisPanel from './AiAnalysisPanel'
 
 export default function SubmissionSuccessCard({ complaint, onReset }) {
   const [copied, setCopied] = useState(false)
+  const isCloudSaved = Boolean(complaint.cloudSaved)
 
   const handleCopyId = async () => {
     try {
       await navigator.clipboard.writeText(complaint.trackingId)
       setCopied(true)
     } catch {
-      // Fallback for restricted clipboard contexts
       const textarea = document.createElement('textarea')
       textarea.value = complaint.trackingId
       textarea.style.position = 'fixed'
@@ -27,22 +28,50 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
   }
 
   return (
-    <section className="mx-auto max-w-3xl rounded-2xl border border-[#b8ff29]/35 bg-[#0d1016] p-6 shadow-[0_0_80px_rgba(184,255,41,0.1)] sm:p-10">
+    <section
+      className={`mx-auto max-w-3xl rounded-2xl border bg-[#0d1016] p-6 sm:p-10 ${
+        isCloudSaved
+          ? 'border-[#b8ff29]/35 shadow-[0_0_80px_rgba(184,255,41,0.1)]'
+          : 'border-amber-400/40 shadow-[0_0_80px_rgba(251,191,36,0.08)]'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-3 py-1 font-mono text-[11px] font-bold tracking-widest text-[#b8ff29] uppercase">
-          <span className="h-2 w-2 rounded-full bg-[#b8ff29]" />
-          Complaint Logged
-        </span>
+        {isCloudSaved ? (
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-3 py-1 font-mono text-[11px] font-bold tracking-widest text-[#b8ff29] uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#b8ff29]" />
+            Saved to Firestore
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 font-mono text-[11px] font-bold tracking-widest text-rose-300 uppercase">
+            <span className="h-2 w-2 rounded-full bg-rose-400" />
+            Cloud Save Failed • Preserved Locally
+          </span>
+        )}
         <StatusBadge status={complaint.status} label="Open // Queued" />
       </div>
 
       <h1 className="mt-5 text-3xl font-black tracking-tight text-white uppercase sm:text-4xl">
-        Report Submitted Successfully
+        {isCloudSaved
+          ? 'Report Submitted Successfully'
+          : 'Saved Locally (Cloud Sync Failed)'}
       </h1>
       <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
-        Save your unique tracking ID below so you can follow status updates
-        once the tracking portal is connected.
+        {isCloudSaved
+          ? 'Your complaint has been saved to Cloud Firestore under your student account. Keep your tracking ID below.'
+          : 'We could not reach or write to Cloud Firestore, so your complaint was preserved locally in this browser to prevent data loss.'}
       </p>
+
+      {/* Explicit Cloud Failure Error Banner */}
+      {!isCloudSaved && (
+        <div
+          role="alert"
+          className="mt-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs leading-relaxed text-rose-200"
+        >
+          <span className="font-bold text-rose-300">FIRESTORE ERROR:</span>{' '}
+          {complaint.cloudError ||
+            'Unable to save to Cloud Firestore. Complaint preserved in localStorage.'}
+        </div>
+      )}
 
       {/* Tracking ID Highlight Box */}
       <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#b8ff29]/40 bg-[#08090c] p-5 sm:flex-row sm:items-center">
@@ -64,11 +93,32 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
         </button>
       </div>
 
-      {/* Prototype Storage Notice */}
+      {/* Storage Mode & Photo Status Notice */}
       <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 font-mono text-xs text-zinc-400">
-        <span className="font-bold text-zinc-200">PROTOTYPE STORAGE:</span>{' '}
-        Saved locally in your browser (<code>localStorage</code>). Firebase
-        Firestore/Storage and Gemini AI triage are not connected yet.
+        {isCloudSaved ? (
+          <>
+            <span className="font-bold text-zinc-200">CLOUD FIRESTORE:</span>{' '}
+            Stored under your authenticated UID.
+            {complaint.hasPhotoAttachment
+              ? ' Photo preview is shown locally below; cloud image upload activates once Firebase Storage is configured.'
+              : ''}
+          </>
+        ) : (
+          <>
+            <span className="font-bold text-zinc-200">LOCAL FALLBACK:</span>{' '}
+            Preserved in browser <code>localStorage</code>. It has not been
+            written to Cloud Firestore.
+          </>
+        )}
+      </div>
+
+      {/* Gemini AI Triage Result */}
+      <div className="mt-5">
+        <AiAnalysisPanel
+          aiAnalysis={complaint.aiAnalysis}
+          aiAnalysisStatus={complaint.aiAnalysisStatus}
+          aiError={complaint.aiError}
+        />
       </div>
 
       {/* Submitted Ticket Summary */}

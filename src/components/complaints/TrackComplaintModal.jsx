@@ -1,26 +1,43 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 import {
-  getComplaintByTrackingId,
-  listComplaints,
+  findComplaintByTrackingId,
+  loadComplaintsWithStatus,
 } from '../../services/complaintService'
 import { formatDate } from '../../utilities/formatDate'
 import StatusBadge from '../common/StatusBadge'
+import AiAnalysisPanel, { PriorityBadge } from './AiAnalysisPanel'
 
 export default function TrackComplaintModal({ isOpen, onClose }) {
+  const { user } = useAuth()
   const [trackingQuery, setTrackingQuery] = useState('')
   const [recentComplaints, setRecentComplaints] = useState([])
   const [selectedComplaint, setSelectedComplaint] = useState(null)
   const [notFoundMessage, setNotFoundMessage] = useState('')
+  const [cloudError, setCloudError] = useState('')
 
   useEffect(() => {
     if (!isOpen) return undefined
 
     let active = true
-    listComplaints().then((items) => {
-      if (!active) return
-      setRecentComplaints(items)
-    })
+    loadComplaintsWithStatus({ uid: user?.uid }).then(
+      ({ complaints, cloudError: loadError }) => {
+        if (!active) return
+        setRecentComplaints(complaints)
+        setCloudError(loadError || '')
+        setSelectedComplaint((prev) => {
+          if (!prev) return null
+          return (
+            complaints.find(
+              (item) =>
+                item.trackingId?.toUpperCase() ===
+                prev.trackingId?.toUpperCase()
+            ) || prev
+          )
+        })
+      }
+    )
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -33,7 +50,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
       active = false
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, user?.uid])
 
   if (!isOpen) return null
 
@@ -48,16 +65,19 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
       return
     }
 
-    const match = await getComplaintByTrackingId(cleaned)
-    if (!match) {
+    const { complaint, cloudError: lookupError } =
+      await findComplaintByTrackingId(cleaned, { uid: user?.uid })
+    if (lookupError) {
+      setCloudError(lookupError)
+    }
+
+    if (!complaint) {
       setSelectedComplaint(null)
-      setNotFoundMessage(
-        `No complaint found in local browser storage for "${cleaned}".`
-      )
+      setNotFoundMessage(`No complaint found for "${cleaned}".`)
       return
     }
 
-    setSelectedComplaint(match)
+    setSelectedComplaint(complaint)
   }
 
   const handleSelectRecent = (complaint) => {
@@ -80,7 +100,9 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[11px] font-bold tracking-widest text-[#b8ff29] uppercase">
-            Local Lookup // Browser Storage
+            {user
+              ? 'Firestore + Local Lookup'
+              : 'Local Lookup // Sign In For Cloud'}
           </span>
           <button
             type="button"
@@ -98,8 +120,9 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
           Track Your Complaint
         </h3>
         <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-          Search complaints saved on this browser using your Tracking ID
-          (prototype <code>localStorage</code> mode).
+          {user
+            ? 'Search your Cloud Firestore tickets and locally saved browser submissions by Tracking ID.'
+            : 'Searching complaints saved on this browser. Sign in to view your Cloud Firestore tickets.'}
         </p>
 
         <form onSubmit={handleLookup} className="mt-4 flex gap-2.5">
@@ -118,6 +141,12 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
           </button>
         </form>
 
+        {cloudError && (
+          <p className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 font-mono text-xs text-rose-200">
+            {cloudError}
+          </p>
+        )}
+
         {notFoundMessage && (
           <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 font-mono text-xs text-amber-300">
             {notFoundMessage}
@@ -127,9 +156,17 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
         {selectedComplaint && (
           <div className="mt-4 rounded-xl border border-[#b8ff29]/30 bg-[#08090c] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-sm font-bold text-[#b8ff29]">
-                {selectedComplaint.trackingId}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-sm font-bold text-[#b8ff29]">
+                  {selectedComplaint.trackingId}
+                </span>
+                <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9px] text-zinc-400 uppercase">
+                  {selectedComplaint.storageMode === 'firestore'
+                    ? 'Cloud'
+                    : 'Local'}
+                </span>
+                <PriorityBadge priority={selectedComplaint.priority} />
+              </div>
               <StatusBadge status={selectedComplaint.status} />
             </div>
             <p className="mt-2 text-sm font-semibold text-white">
@@ -141,6 +178,17 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
             <p className="mt-2 text-xs leading-relaxed text-zinc-300">
               {selectedComplaint.description}
             </p>
+            {(selectedComplaint.aiAnalysis ||
+              selectedComplaint.aiAnalysisStatus === 'unavailable') && (
+              <div className="mt-3">
+                <AiAnalysisPanel
+                  aiAnalysis={selectedComplaint.aiAnalysis}
+                  aiAnalysisStatus={selectedComplaint.aiAnalysisStatus}
+                  aiError={selectedComplaint.aiError}
+                  compact
+                />
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 font-mono text-[10px] text-zinc-500">
               <span>
                 {selectedComplaint.category} • {selectedComplaint.studentName}
@@ -157,11 +205,11 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
           </div>
         )}
 
-        {/* Recent Local Submissions */}
+        {/* Recent Complaints */}
         <div className="mt-5 border-t border-white/10 pt-4">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
-              Saved on This Browser ({recentComplaints.length})
+              Your Complaints ({recentComplaints.length})
             </span>
             <Link
               to="/report"
@@ -174,7 +222,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
 
           {recentComplaints.length === 0 ? (
             <p className="mt-2 text-xs text-zinc-500">
-              No submitted complaints saved locally yet.
+              No submitted complaints found yet.
             </p>
           ) : (
             <div className="mt-2.5 max-h-44 space-y-2 overflow-y-auto pr-1">
@@ -193,6 +241,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
                       {item.title}
                     </p>
                     <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">
+                      {item.storageMode === 'firestore' ? 'Cloud' : 'Local'} •{' '}
                       {item.building} • {formatDate(item.createdAt)}
                     </p>
                   </div>
