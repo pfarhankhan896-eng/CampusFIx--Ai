@@ -19,7 +19,7 @@ const ALLOWED_CATEGORIES = [
 
 const ALLOWED_PRIORITIES = ['Low', 'Medium', 'High']
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
 const GEMINI_TIMEOUT_MS = 12000
 
 function parseBody(req) {
