@@ -78,7 +78,7 @@ export default function HomePage({ onActionClick }) {
               </div>
             </div>
 
-            {/* Right Column: Interactive Campus Map */}
+            {/* Right Column: Platform Workflow Overview */}
             <div id="live-telemetry" className="lg:col-span-7">
               <CampusMapTelemetry />
             </div>
@@ -96,7 +96,7 @@ export default function HomePage({ onActionClick }) {
           <span className="font-medium text-[var(--text-secondary)]">
             CampusFix AI — Campus Complaint & Maintenance Management
           </span>
-          <span>Campus map preview uses illustrative demo data</span>
+          <span>Powered by React, Firebase & Gemini API</span>
         </div>
       </footer>
     </div>

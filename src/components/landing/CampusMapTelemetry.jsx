@@ -1,362 +1,165 @@
 import { useState } from 'react'
-import StatusBadge from '../common/StatusBadge'
 
-/**
- * Illustrative demo incidents for the interactive campus map preview.
- * Real student/admin complaints load from Firestore on /report and /admin.
- */
-const DEMO_INCIDENTS = [
+const WORKFLOW_STAGES = [
   {
-    id: 'CF-204',
-    zone: 'Engineering Block B — Lab 204',
-    shortLabel: 'Engineering B',
-    title: 'Ceiling water leak near overhead LED panel',
-    category: 'Electrical',
-    priority: 'High',
-    status: 'critical',
-    assignedCrew: 'Electrical Maintenance',
-    eta: '15 mins',
-    summary:
-      'Moisture reported near 240V lighting fixture. Recommended isolating circuit breaker before pipe repair.',
-    coords: { x: 24, y: 34 },
-    time: '2m ago',
+    id: 'report',
+    step: '01',
+    title: 'Report Issue',
+    subtitle: 'Authenticated Student Submission',
+    description:
+      'Students sign in via Firebase Authentication and submit building, exact room details, category, description, and an optional photo preview on /report.',
+    highlights: [
+      { label: 'Ticket Generation', value: 'Unique tracking ID assigned on submit' },
+      { label: 'Storage', value: 'Cloud Firestore under student UID' },
+      { label: 'Resilience', value: 'Local backup preserved if cloud fails' },
+    ],
   },
   {
-    id: 'CF-189',
-    zone: 'Central Library — Level 3 West',
-    shortLabel: 'Library',
-    title: 'Wi-Fi access point offline in study wing',
-    category: 'IT & Wi-Fi',
-    priority: 'Medium',
-    status: 'in_progress',
-    assignedCrew: 'Campus IT & Networking',
-    eta: '30 mins',
-    summary:
-      'Connectivity drop reported in Level 3 West Wing. Ticket routed to networking team for AP reset.',
-    coords: { x: 63, y: 28 },
-    time: '9m ago',
+    id: 'analyze',
+    step: '02',
+    title: 'Gemini AI Analysis',
+    subtitle: 'Server-Side Triage (/api/analyze-complaint)',
+    description:
+      'A Vercel serverless endpoint inspects the complaint description and location using GEMINI_API_KEY strictly on the server—never exposed to the browser.',
+    highlights: [
+      { label: 'Structured Output', value: 'Category, urgency, department & action' },
+      { label: 'Validation', value: 'Schema-checked before saving' },
+      { label: 'Fallback', value: 'Submission still completes if AI is unavailable' },
+    ],
   },
   {
-    id: 'CF-176',
-    zone: 'North Hostel — Corridor 1C',
-    shortLabel: 'North Hostel',
-    title: 'Stairwell emergency light flickering',
-    category: 'Safety & Security',
-    priority: 'Medium',
-    status: 'open',
-    assignedCrew: 'Evening Facilities Crew',
-    eta: '45 mins',
-    summary:
-      'Ballast replacement needed in stairwell 1C to maintain safe nighttime visibility.',
-    coords: { x: 46, y: 71 },
-    time: '24m ago',
-  },
-  {
-    id: 'CF-162',
-    zone: 'Science Quad — Auditorium',
-    shortLabel: 'Science Quad',
-    title: 'HVAC chiller rattling & warm airflow',
-    category: 'Other',
-    priority: 'Low',
-    status: 'resolved',
-    assignedCrew: 'Mechanical Team A',
-    eta: 'Completed',
-    summary:
-      'Damper actuator recalibrated and verified operational by facilities technician.',
-    coords: { x: 76, y: 65 },
-    time: '1h ago',
+    id: 'resolve',
+    step: '03',
+    title: 'Maintenance Resolution',
+    subtitle: 'Admin Queue & Live Status Tracking',
+    description:
+      'Authorized campus administrators review real Firestore complaints in /admin, filter by building or status, and update progress through to completion.',
+    highlights: [
+      { label: 'Role Security', value: 'Firestore rules enforce admin-only updates' },
+      { label: 'Lifecycle', value: 'Open → In Progress → Resolved' },
+      { label: 'Visibility', value: 'Updates reflect in student tracking' },
+    ],
   },
 ]
 
 export default function CampusMapTelemetry() {
-  const [activeId, setActiveId] = useState(DEMO_INCIDENTS[0].id)
-  const activeIncident =
-    DEMO_INCIDENTS.find((item) => item.id === activeId) || DEMO_INCIDENTS[0]
+  const [activeId, setActiveId] = useState(WORKFLOW_STAGES[0].id)
+  const activeStage =
+    WORKFLOW_STAGES.find((stage) => stage.id === activeId) || WORKFLOW_STAGES[0]
 
   return (
     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition-colors duration-200 sm:p-5">
       {/* Header */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] pb-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] pb-3">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
           <span className="text-sm font-semibold text-[var(--text-primary)]">
-            Campus Issue Map Overview
+            Report Issue → Gemini AI Analysis → Maintenance Resolution
           </span>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-          Illustrative Demo Data
+        <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+          End-to-End Workflow
         </span>
       </div>
 
-      {/* Campus Map + Selected Inspection Card */}
-      <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-        <div className="relative aspect-[16/9] w-full">
-          <svg
-            viewBox="0 0 800 450"
-            className="h-full w-full select-none"
-            role="img"
-            aria-label="Interactive Campus Maintenance Map"
-          >
-            <rect width="800" height="450" fill="var(--bg-app)" />
-
-            {/* Campus Perimeter & Walkways */}
-            <rect
-              x="56"
-              y="52"
-              width="688"
-              height="352"
-              rx="10"
-              fill="var(--bg-card)"
-              stroke="var(--border-subtle)"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M 88 228 L 712 228 M 395 70 L 395 386 M 200 154 L 520 315"
-              fill="none"
-              stroke="var(--map-road)"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-
-            {/* Building 1: Engineering Block */}
-            <g>
-              <rect
-                x="105"
-                y="92"
-                width="175"
-                height="100"
-                rx="6"
-                fill="var(--bg-subtle)"
-                stroke="var(--border-input)"
-                strokeWidth="1.5"
-              />
-              <text
-                x="120"
-                y="176"
-                fill="var(--text-secondary)"
-                fontSize="12"
-                fontWeight="600"
-              >
-                Engineering Block B
-              </text>
-            </g>
-
-            {/* Building 2: Central Library */}
-            <g>
-              <rect
-                x="430"
-                y="82"
-                width="195"
-                height="105"
-                rx="6"
-                fill="var(--bg-subtle)"
-                stroke="var(--border-input)"
-                strokeWidth="1.5"
-              />
-              <text
-                x="448"
-                y="170"
-                fill="var(--text-secondary)"
-                fontSize="12"
-                fontWeight="600"
-              >
-                Central Library
-              </text>
-            </g>
-
-            {/* Building 3: North Hostel */}
-            <g>
-              <rect
-                x="235"
-                y="266"
-                width="205"
-                height="98"
-                rx="6"
-                fill="var(--bg-subtle)"
-                stroke="var(--border-input)"
-                strokeWidth="1.5"
-              />
-              <text
-                x="252"
-                y="348"
-                fill="var(--text-secondary)"
-                fontSize="12"
-                fontWeight="600"
-              >
-                North Hostel
-              </text>
-            </g>
-
-            {/* Building 4: Science Quad */}
-            <g>
-              <rect
-                x="525"
-                y="256"
-                width="175"
-                height="104"
-                rx="6"
-                fill="var(--bg-subtle)"
-                stroke="var(--border-input)"
-                strokeWidth="1.5"
-              />
-              <text
-                x="542"
-                y="344"
-                fill="var(--text-secondary)"
-                fontSize="12"
-                fontWeight="600"
-              >
-                Science Quad
-              </text>
-            </g>
-
-            <text
-              x="64"
-              y="36"
-              fill="var(--text-muted)"
-              fontSize="11"
-              fontWeight="500"
+      {/* Interactive 3-Stage Flow Selector */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        {WORKFLOW_STAGES.map((stage) => {
+          const isSelected = stage.id === activeStage.id
+          return (
+            <button
+              key={stage.id}
+              type="button"
+              onClick={() => setActiveId(stage.id)}
+              aria-pressed={isSelected}
+              className={`cursor-pointer rounded-lg border p-3.5 text-left transition-colors duration-200 ${
+                isSelected
+                  ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--border-input)]'
+              }`}
             >
-              Select a building pin to inspect sample AI triage details
-            </text>
-          </svg>
-
-          {/* Clickable Building Issue Markers */}
-          {DEMO_INCIDENTS.map((incident) => {
-            const isSelected = incident.id === activeIncident.id
-            const dotColor =
-              incident.status === 'critical'
-                ? 'bg-rose-600 dark:bg-rose-500'
-                : incident.status === 'resolved'
-                  ? 'bg-emerald-600 dark:bg-emerald-500'
-                  : 'bg-[var(--accent)]'
-
-            return (
-              <button
-                key={incident.id}
-                type="button"
-                onClick={() => setActiveId(incident.id)}
-                style={{
-                  left: `${incident.coords.x}%`,
-                  top: `${incident.coords.y}%`,
-                }}
-                className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
-                aria-label={`Inspect ${incident.id} ${incident.title}`}
-              >
+              <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`mx-auto flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[var(--bg-card)] transition-transform ${dotColor} ${
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${
                     isSelected
-                      ? 'scale-125 ring-2 ring-[var(--accent)]/40'
-                      : 'group-hover:scale-110'
-                  }`}
-                />
-                <span
-                  className={`mt-1 block rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 ${
-                    isSelected
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                      : 'border-[var(--border-input)] bg-[var(--bg-card)] text-[var(--text-secondary)] group-hover:border-[var(--accent)]'
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
                   }`}
                 >
-                  {incident.shortLabel}
+                  {stage.step}
                 </span>
-              </button>
-            )
-          })}
+                <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                  Step {stage.step}
+                </span>
+              </div>
+              <p className="mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
+                {stage.title}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {stage.subtitle}
+              </p>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Selected Stage Details */}
+      <div className="mt-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 transition-colors duration-200">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#9AC2E4]">
+            Stage {activeStage.step} • {activeStage.title}
+          </span>
+          <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+            {activeStage.subtitle}
+          </span>
         </div>
 
-        {/* Selected Incident Summary Panel */}
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition-colors duration-200">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
-                AI Triage Preview • {activeIncident.id}
-              </span>
-              <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                Priority: {activeIncident.priority}
-              </span>
-            </div>
-            <StatusBadge status={activeIncident.status} />
-          </div>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+          {activeStage.description}
+        </p>
 
-          <p className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
-            {activeIncident.title}
-          </p>
-          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            {activeIncident.zone}
-          </p>
-
-          <p className="mt-2.5 rounded-lg border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-            {activeIncident.summary}
-          </p>
-
-          <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--border-divider)] pt-2.5 text-xs">
-            <div>
-              <span className="block text-[11px] text-[var(--text-muted)]">
-                Category
+        <div className="mt-4 grid gap-3 border-t border-[var(--border-divider)] pt-3 sm:grid-cols-3">
+          {activeStage.highlights.map((item) => (
+            <div
+              key={item.label}
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2.5"
+            >
+              <span className="block text-[11px] font-medium text-[var(--text-muted)]">
+                {item.label}
               </span>
-              <span className="font-medium text-[var(--text-primary)]">
-                {activeIncident.category}
+              <span className="mt-0.5 block text-xs font-medium text-[var(--text-primary)]">
+                {item.value}
               </span>
             </div>
-            <div>
-              <span className="block text-[11px] text-[var(--text-muted)]">
-                Department
-              </span>
-              <span className="font-medium text-[var(--text-primary)]">
-                {activeIncident.assignedCrew}
-              </span>
-            </div>
-            <div>
-              <span className="block text-[11px] text-[var(--text-muted)]">
-                Target ETA
-              </span>
-              <span className="font-medium text-[var(--text-primary)]">
-                {activeIncident.eta}
-              </span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Compact Recent Maintenance Activity Feed */}
-      <div className="mt-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 transition-colors duration-200">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-semibold text-[var(--text-secondary)]">
-            Recent Campus Activity (Demo)
+      {/* Architecture Footer Bar */}
+      <div className="mt-3.5 grid gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-xs sm:grid-cols-3">
+        <div>
+          <span className="block text-[11px] text-[var(--text-muted)]">
+            Authentication
           </span>
-          <span className="text-xs text-[var(--text-muted)]">
-            4 sample tickets
+          <span className="font-medium text-[var(--text-primary)]">
+            Firebase Email & Password
           </span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {DEMO_INCIDENTS.map((item) => {
-            const selected = item.id === activeIncident.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveId(item.id)}
-                className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors duration-200 ${
-                  selected
-                    ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-input)]'
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                    <span className="mr-1.5 font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
-                      {item.id}
-                    </span>
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                    {item.assignedCrew} • {item.time}
-                  </p>
-                </div>
-                <StatusBadge status={item.status} />
-              </button>
-            )
-          })}
+        <div>
+          <span className="block text-[11px] text-[var(--text-muted)]">
+            AI Processing
+          </span>
+          <span className="font-medium text-[var(--text-primary)]">
+            Serverless Gemini Endpoint
+          </span>
+        </div>
+        <div>
+          <span className="block text-[11px] text-[var(--text-muted)]">
+            Dashboard Data
+          </span>
+          <span className="font-medium text-[var(--text-primary)]">
+            Live Cloud Firestore Records
+          </span>
         </div>
       </div>
     </div>

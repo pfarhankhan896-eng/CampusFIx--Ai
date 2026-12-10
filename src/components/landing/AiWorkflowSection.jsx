@@ -1,21 +1,21 @@
 const PIPELINE_STAGES = [
   {
     step: 'Step 1',
-    label: 'Student Report Input',
+    label: 'Report Issue',
     content:
-      '"Water is dripping from the ceiling near the overhead light fixture in Engineering Block B, Room 204."',
+      'Students provide a title, campus building, room details, category, and plain-text description on /report.',
   },
   {
     step: 'Step 2',
-    label: 'Server-Side Triage (/api/analyze-complaint)',
+    label: 'Gemini AI Analysis (/api/analyze-complaint)',
     content:
-      'Validates description and campus location, then calls Gemini securely on the server using GEMINI_API_KEY.',
+      'The server endpoint validates the input and calls Gemini using GEMINI_API_KEY on the server to classify category, urgency, department, and suggested action.',
   },
   {
     step: 'Step 3',
-    label: 'Structured Output (Sample)',
+    label: 'Maintenance Resolution',
     content:
-      'Category: Electrical • Priority: High • Department: Electrical Maintenance • Action: Isolate circuit breaker and inspect ceiling pipe.',
+      'Validated triage data is saved alongside the Firestore complaint record so admins can prioritize repairs and update status through resolution.',
   },
 ]
 
@@ -63,10 +63,10 @@ export default function AiWorkflowSection() {
           <div className="space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                Sample Triage Workflow
+                Report Issue → Gemini AI Analysis → Maintenance Resolution
               </span>
-              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                Illustrative Example
+              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+                Serverless Pipeline
               </span>
             </div>
 
