@@ -1,10 +1,47 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useTheme } from '../../hooks/useTheme'
 import { logoutStudent } from '../../services/authService'
+
+function SunIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  )
+}
+
+function MoonIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  )
+}
 
 export default function Navbar() {
   const { user, loading, isAdmin, adminLoading } = useAuth()
+  const { isDark, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
@@ -19,42 +56,83 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#08090c]/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link to="/" className="group flex items-center gap-3">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#b8ff29]/40 bg-[#b8ff29]/10 font-mono text-xs font-bold tracking-tighter text-[#b8ff29] shadow-[0_0_20px_rgba(184,255,41,0.2)] transition group-hover:shadow-[0_0_28px_rgba(184,255,41,0.38)]">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] transition-colors duration-200">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold text-white transition-colors duration-200">
             CF
           </span>
           <div className="flex flex-col">
-            <span className="text-sm font-bold tracking-wider text-white uppercase">
-              CampusFix<span className="text-[#b8ff29]">.AI</span>
+            <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
+              CampusFix{' '}
+              <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                AI
+              </span>
             </span>
-            <span className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase">
-              Ops Telemetry v1.0
+            <span className="text-[11px] text-[var(--text-muted)]">
+              Campus Maintenance Portal
             </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-8 text-xs font-medium tracking-widest text-zinc-400 uppercase md:flex">
-          <a href="/#how-it-works" className="transition hover:text-[#b8ff29]">
+        <nav className="hidden items-center gap-6 text-sm font-medium text-[var(--text-secondary)] md:flex">
+          <a
+            href="/#how-it-works"
+            className="transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+          >
             How It Works
           </a>
-          <a href="/#features" className="transition hover:text-[#b8ff29]">
-            Capabilities
+          <a
+            href="/#features"
+            className="transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+          >
+            Features
           </a>
-          <a href="/#ai-workflow" className="transition hover:text-[#b8ff29]">
-            AI Engine
+          <a
+            href="/#ai-workflow"
+            className="transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+          >
+            AI Triage
           </a>
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Light / Dark Mode Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-pressed={isDark}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-input)] bg-[var(--bg-subtle)] p-1 text-[var(--text-muted)] transition-colors duration-200 hover:border-[var(--accent)]"
+          >
+            <span
+              className={`rounded-md p-1 transition-colors duration-200 ${
+                !isDark
+                  ? 'bg-[var(--bg-card)] text-[var(--accent)]'
+                  : 'text-[var(--text-muted)]'
+              }`}
+            >
+              <SunIcon />
+            </span>
+            <span
+              className={`rounded-md p-1 transition-colors duration-200 ${
+                isDark
+                  ? 'bg-[var(--bg-card)] text-[#9AC2E4]'
+                  : 'text-[var(--text-muted)]'
+              }`}
+            >
+              <MoonIcon />
+            </span>
+          </button>
+
           {!loading && user ? (
             <>
               <span
                 title={user.email || ''}
-                className="hidden max-w-[170px] items-center gap-2 truncate rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] text-zinc-300 sm:inline-flex"
+                className="hidden max-w-[175px] items-center gap-2 truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] sm:inline-flex"
               >
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#b8ff29] shadow-[0_0_8px_#b8ff29]" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                 <span className="truncate">
                   {user.displayName || user.email}
                 </span>
@@ -62,14 +140,14 @@ export default function Navbar() {
               {!adminLoading && isAdmin && (
                 <Link
                   to="/admin"
-                  className="rounded-lg border border-[#b8ff29]/40 bg-[#b8ff29]/10 px-3 py-2 font-mono text-[11px] font-bold tracking-wider text-[#b8ff29] uppercase transition hover:bg-[#b8ff29]/20"
+                  className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3.5 py-2 text-xs font-medium text-[var(--accent)] transition-colors duration-200 hover:opacity-90 dark:text-[#9AC2E4]"
                 >
                   Admin
                 </Link>
               )}
               <Link
                 to="/report"
-                className="rounded-lg bg-[#b8ff29] px-3.5 py-2 text-xs font-bold tracking-wide text-black uppercase shadow-[0_0_20px_rgba(184,255,41,0.28)] transition hover:bg-[#c8ff57] hover:shadow-[0_0_28px_rgba(184,255,41,0.45)]"
+                className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
               >
                 Report Issue
               </Link>
@@ -77,28 +155,24 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="cursor-pointer rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2 font-mono text-[11px] font-semibold tracking-wider text-zinc-300 uppercase transition hover:border-rose-400/50 hover:text-rose-300 disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 {isLoggingOut ? '...' : 'Logout'}
               </button>
             </>
           ) : (
             <>
-              <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] text-zinc-400 lg:inline-flex">
-                <span className="h-2 w-2 rounded-full bg-[#b8ff29] shadow-[0_0_8px_#b8ff29]" />
-                SYSTEM READY
-              </span>
               {!loading && (
                 <Link
                   to="/login"
-                  className="rounded-lg border border-white/15 bg-white/[0.03] px-3.5 py-2 text-xs font-bold tracking-wide text-zinc-200 uppercase transition hover:border-[#b8ff29]/50 hover:text-[#b8ff29]"
+                  className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
                 >
-                  Login
+                  Sign In
                 </Link>
               )}
               <Link
                 to="/report"
-                className="rounded-lg bg-[#b8ff29] px-3.5 py-2 text-xs font-bold tracking-wide text-black uppercase shadow-[0_0_20px_rgba(184,255,41,0.28)] transition hover:bg-[#c8ff57] hover:shadow-[0_0_28px_rgba(184,255,41,0.45)]"
+                className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
               >
                 Report Issue
               </Link>

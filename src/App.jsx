@@ -23,7 +23,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-[#08090c] text-zinc-100">
+        <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
           <Navbar />
 
           <Routes>

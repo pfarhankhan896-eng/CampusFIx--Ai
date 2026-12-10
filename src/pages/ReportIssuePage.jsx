@@ -230,10 +230,8 @@ export default function ReportIssuePage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-70px)] bg-[#08090c] bg-tech-grid py-12 sm:py-16">
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[620px] -translate-x-1/2 rounded-full bg-[#b8ff29]/10 blur-[120px]" />
-
-      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-64px)] bg-[var(--bg-app)] py-8 transition-colors duration-200 sm:py-10">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {submittedComplaint ? (
           <SubmissionSuccessCard
             complaint={submittedComplaint}
@@ -242,24 +240,24 @@ export default function ReportIssuePage() {
         ) : (
           <>
             {/* Header */}
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-zinc-400 uppercase transition hover:text-[#b8ff29]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
                 >
-                  ← Back to Command Home
+                  ← Back to Home
                 </Link>
-                <h1 className="mt-3 text-3xl font-black tracking-tight text-white uppercase sm:text-5xl">
+                <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                   Report a Campus Issue
                 </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
                   Log maintenance faults, safety hazards, or IT outages. You
                   will receive a unique tracking ID immediately upon submission.
                 </p>
               </div>
 
-              <span className="rounded-full border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-3 py-1.5 font-mono text-[11px] font-medium tracking-wider text-[#b8ff29] uppercase">
+              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
                 Cloud Firestore + Local Backup
               </span>
             </div>
@@ -268,20 +266,23 @@ export default function ReportIssuePage() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="space-y-8 rounded-2xl border border-white/10 bg-[#0d0f14] p-6 shadow-[0_0_70px_rgba(0,0,0,0.65)] sm:p-8"
+              className="space-y-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors duration-200 sm:p-7"
             >
               {/* Section 1: Reporter Details */}
               <div>
-                <h2 className="font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase">
-                  01 // Reporter Details
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  1. Reporter Details
                 </h2>
-                <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <div className="mt-3.5 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="studentName"
-                      className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
-                      Student Name <span className="text-[#b8ff29]">*</span>
+                      Student Name{' '}
+                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                        *
+                      </span>
                     </label>
                     <input
                       id="studentName"
@@ -292,10 +293,10 @@ export default function ReportIssuePage() {
                       }
                       placeholder="e.g. Aarav Sharma"
                       aria-invalid={Boolean(errors.studentName)}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                     />
                     {errors.studentName && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {errors.studentName}
                       </p>
                     )}
@@ -304,10 +305,10 @@ export default function ReportIssuePage() {
                   <div>
                     <label
                       htmlFor="contactInfo"
-                      className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       Contact Details{' '}
-                      <span className="font-normal text-zinc-500">
+                      <span className="font-normal text-[var(--text-muted)]">
                         (Optional)
                       </span>
                     </label>
@@ -320,10 +321,10 @@ export default function ReportIssuePage() {
                       }
                       placeholder="College email or phone number"
                       aria-invalid={Boolean(errors.contactInfo)}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                     />
                     {errors.contactInfo && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {errors.contactInfo}
                       </p>
                     )}
@@ -332,18 +333,21 @@ export default function ReportIssuePage() {
               </div>
 
               {/* Section 2: Location & Category */}
-              <div className="border-t border-white/10 pt-7">
-                <h2 className="font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase">
-                  02 // Location & Category
+              <div className="border-t border-[var(--border-divider)] pt-6">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  2. Location & Category
                 </h2>
 
-                <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <div className="mt-3.5 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="building"
-                      className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
-                      Campus Building <span className="text-[#b8ff29]">*</span>
+                      Campus Building{' '}
+                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                        *
+                      </span>
                     </label>
                     <select
                       id="building"
@@ -352,7 +356,7 @@ export default function ReportIssuePage() {
                         handleFieldChange('building', e.target.value)
                       }
                       aria-invalid={Boolean(errors.building)}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white transition focus:border-[#b8ff29] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                     >
                       <option value="">Select building or zone...</option>
                       {CAMPUS_BUILDINGS.map((building) => (
@@ -362,7 +366,7 @@ export default function ReportIssuePage() {
                       ))}
                     </select>
                     {errors.building && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {errors.building}
                       </p>
                     )}
@@ -371,10 +375,12 @@ export default function ReportIssuePage() {
                   <div>
                     <label
                       htmlFor="locationDetails"
-                      className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       Exact Location / Room{' '}
-                      <span className="text-[#b8ff29]">*</span>
+                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                        *
+                      </span>
                     </label>
                     <input
                       id="locationDetails"
@@ -385,10 +391,10 @@ export default function ReportIssuePage() {
                       }
                       placeholder="e.g. Lab 204, 2nd Floor West Wing"
                       aria-invalid={Boolean(errors.locationDetails)}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                     />
                     {errors.locationDetails && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {errors.locationDetails}
                       </p>
                     )}
@@ -396,11 +402,14 @@ export default function ReportIssuePage() {
                 </div>
 
                 {/* Category Pill Selector */}
-                <div className="mt-5">
-                  <span className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase">
-                    Issue Category <span className="text-[#b8ff29]">*</span>
+                <div className="mt-4">
+                  <span className="block text-xs font-semibold text-[var(--text-secondary)]">
+                    Issue Category{' '}
+                    <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                      *
+                    </span>
                   </span>
-                  <div className="mt-2.5 flex flex-wrap gap-2.5">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {COMPLAINT_CATEGORIES.map((category) => {
                       const active = form.category === category
                       return (
@@ -409,10 +418,10 @@ export default function ReportIssuePage() {
                           type="button"
                           onClick={() => handleFieldChange('category', category)}
                           aria-pressed={active}
-                          className={`cursor-pointer rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold transition ${
+                          className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                             active
-                              ? 'border-[#b8ff29] bg-[#b8ff29]/15 text-[#b8ff29] shadow-[0_0_16px_rgba(184,255,41,0.2)]'
-                              : 'border-white/10 bg-[#08090c] text-zinc-300 hover:border-white/30 hover:text-white'
+                              ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)] dark:text-[#9AC2E4]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-input)] hover:bg-[var(--bg-subtle)]'
                           }`}
                         >
                           {category}
@@ -421,7 +430,7 @@ export default function ReportIssuePage() {
                     })}
                   </div>
                   {errors.category && (
-                    <p className="mt-1.5 font-mono text-xs text-rose-400">
+                    <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                       {errors.category}
                     </p>
                   )}
@@ -429,18 +438,21 @@ export default function ReportIssuePage() {
               </div>
 
               {/* Section 3: Issue Description & Photo */}
-              <div className="border-t border-white/10 pt-7">
-                <h2 className="font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase">
-                  03 // Issue Details & Photo Evidence
+              <div className="border-t border-[var(--border-divider)] pt-6">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  3. Issue Details & Photo
                 </h2>
 
-                <div className="mt-4 space-y-5">
+                <div className="mt-3.5 space-y-4">
                   <div>
                     <label
                       htmlFor="title"
-                      className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
-                      Complaint Title <span className="text-[#b8ff29]">*</span>
+                      Complaint Title{' '}
+                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                        *
+                      </span>
                     </label>
                     <input
                       id="title"
@@ -451,10 +463,10 @@ export default function ReportIssuePage() {
                       }
                       placeholder="e.g. Ceiling water leak above overhead projector"
                       aria-invalid={Boolean(errors.title)}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                     />
                     {errors.title && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {errors.title}
                       </p>
                     )}
@@ -464,12 +476,14 @@ export default function ReportIssuePage() {
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="description"
-                        className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                        className="block text-xs font-semibold text-[var(--text-secondary)]"
                       >
                         Detailed Description{' '}
-                        <span className="text-[#b8ff29]">*</span>
+                        <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                          *
+                        </span>
                       </label>
-                      <span className="font-mono text-[11px] text-zinc-500">
+                      <span className="text-xs text-[var(--text-muted)]">
                         {form.description.trim().length} chars (min 15)
                       </span>
                     </div>
@@ -482,10 +496,10 @@ export default function ReportIssuePage() {
                       }
                       placeholder="Describe what happened, whether anyone is at risk, and when you first noticed it..."
                       aria-invalid={Boolean(errors.description)}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm leading-relaxed text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--text-primary)] placeholder-[var(--text-muted)] transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                     />
                     {errors.description && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {errors.description}
                       </p>
                     )}
@@ -493,9 +507,9 @@ export default function ReportIssuePage() {
 
                   {/* Photo Upload with Preview */}
                   <div>
-                    <span className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase">
+                    <span className="block text-xs font-semibold text-[var(--text-secondary)]">
                       Attach Photo{' '}
-                      <span className="font-normal text-zinc-500">
+                      <span className="font-normal text-[var(--text-muted)]">
                         (Optional — JPG, PNG, WebP up to 5 MB)
                       </span>
                     </span>
@@ -503,12 +517,12 @@ export default function ReportIssuePage() {
                     {!photoPreviewUrl ? (
                       <label
                         htmlFor="issuePhoto"
-                        className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-[#08090c] px-6 py-8 text-center transition hover:border-[#b8ff29]/50 hover:bg-[#0b0e14]"
+                        className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-input)] bg-[var(--bg-subtle)] px-6 py-6 text-center transition hover:border-[var(--accent)] hover:bg-[var(--accent-tint)]/50"
                       >
-                        <span className="rounded-lg border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-3 py-1 font-mono text-xs font-bold text-[#b8ff29] uppercase">
+                        <span className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
                           + Select Photo
                         </span>
-                        <span className="mt-2 text-xs text-zinc-400">
+                        <span className="mt-2 text-xs text-[var(--text-muted)]">
                           Adding a clear photo helps campus technicians prepare
                           tools before arrival.
                         </span>
@@ -522,18 +536,18 @@ export default function ReportIssuePage() {
                         />
                       </label>
                     ) : (
-                      <div className="mt-2 rounded-xl border border-white/15 bg-[#08090c] p-4">
+                      <div className="mt-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                           <img
                             src={photoPreviewUrl}
                             alt="Complaint upload preview"
-                            className="h-32 w-full rounded-lg border border-white/10 object-cover sm:w-44"
+                            className="h-28 w-full rounded-lg border border-[var(--border-subtle)] object-cover sm:w-40"
                           />
                           <div className="flex-1">
-                            <p className="font-mono text-xs font-semibold text-white">
+                            <p className="text-xs font-semibold text-[var(--text-primary)]">
                               {photoFile?.name}
                             </p>
-                            <p className="mt-1 font-mono text-[11px] text-zinc-400">
+                            <p className="mt-1 text-xs text-[var(--text-muted)]">
                               {photoFile
                                 ? `${(photoFile.size / 1024).toFixed(1)} KB`
                                 : ''}
@@ -541,7 +555,7 @@ export default function ReportIssuePage() {
                             <button
                               type="button"
                               onClick={handleRemovePhoto}
-                              className="mt-3 cursor-pointer rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-mono text-[11px] font-bold text-rose-300 uppercase transition hover:bg-rose-500/20"
+                              className="mt-3 cursor-pointer rounded-lg border border-rose-200 bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50 dark:border-rose-700/60 dark:text-rose-300 dark:hover:bg-rose-950/60"
                             >
                               Remove Photo
                             </button>
@@ -551,7 +565,7 @@ export default function ReportIssuePage() {
                     )}
 
                     {photoError && (
-                      <p className="mt-1.5 font-mono text-xs text-rose-400">
+                      <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                         {photoError}
                       </p>
                     )}
@@ -560,26 +574,26 @@ export default function ReportIssuePage() {
               </div>
 
               {submitError && (
-                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-300">
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200">
                   {submitError}
                 </div>
               )}
 
               {/* Footer / Submit */}
-              <div className="flex flex-col-reverse items-stretch justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
-                <p className="font-mono text-[11px] text-zinc-500">
-                  Gemini AI triages urgency on submit • Saved to Cloud Firestore
-                  under your UID
+              <div className="flex flex-col-reverse items-stretch justify-between gap-4 border-t border-[var(--border-divider)] pt-5 sm:flex-row sm:items-center">
+                <p className="text-xs text-[var(--text-muted)]">
+                  AI triages urgency on submit • Saved to Cloud Firestore under
+                  your account
                 </p>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="cursor-pointer rounded-xl bg-[#b8ff29] px-7 py-3.5 text-sm font-extrabold tracking-wide text-black uppercase shadow-[0_0_28px_rgba(184,255,41,0.35)] transition hover:bg-[#c8ff57] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="cursor-pointer rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting
                     ? 'Analyzing & Submitting...'
-                    : 'Submit Complaint →'}
+                    : 'Submit Complaint'}
                 </button>
               </div>
             </form>
@@ -589,22 +603,22 @@ export default function ReportIssuePage() {
         {/* Student Complaints List (Firestore + preserved localStorage items) */}
         <section
           aria-labelledby="saved-complaints-heading"
-          className="mt-10 rounded-2xl border border-white/10 bg-[#0d0f14] p-6 sm:p-8"
+          className="mt-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors duration-200 sm:p-7"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] pb-4">
             <div>
               <h2
                 id="saved-complaints-heading"
-                className="font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase"
+                className="text-base font-semibold text-[var(--text-primary)]"
               >
                 Your Submitted Complaints ({savedComplaints.length})
               </h2>
-              <p className="mt-1 text-xs text-zinc-400">
-                Loaded from Cloud Firestore for your signed-in account, alongside
-                any existing browser-saved tickets.
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Loaded from Cloud Firestore for your signed-in account,
+                alongside any existing browser-saved tickets.
               </p>
             </div>
-            <span className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-zinc-400 uppercase">
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
               Firestore + Local History
             </span>
           </div>
@@ -612,51 +626,50 @@ export default function ReportIssuePage() {
           {cloudLoadError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-200"
+              className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200"
             >
-              <span className="font-bold text-rose-300">FIRESTORE ERROR:</span>{' '}
+              <span className="font-semibold">Firestore Error:</span>{' '}
               {cloudLoadError}
             </div>
           )}
 
           {savedComplaints.length === 0 ? (
-            <p className="mt-4 text-sm text-zinc-500">
+            <p className="mt-4 text-sm text-[var(--text-muted)]">
               No complaints found yet. Submit the form above to create your
               first ticket.
             </p>
           ) : (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {savedComplaints.map((item) => (
                 <article
                   key={item.trackingId || item.id}
-                  className="rounded-xl border border-white/10 bg-[#08090c] p-4"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#b8ff29]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
                         {item.trackingId}
                       </span>
-                      <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9px] text-zinc-400 uppercase">
-                        {item.storageMode === 'firestore'
-                          ? 'Cloud'
-                          : 'Local'}
+                      <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                        {item.storageMode === 'firestore' ? 'Cloud' : 'Local'}
                       </span>
                       <PriorityBadge priority={item.priority} />
                     </div>
                     <StatusBadge status={item.status} />
                   </div>
-                  <h3 className="mt-2 text-sm font-semibold text-white">
+                  <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </h3>
-                  <p className="mt-1 font-mono text-[11px] text-zinc-400">
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     {item.building} — {item.locationDetails}
                   </p>
                   {item.photoName && (
-                    <p className="mt-1.5 font-mono text-[10px] text-zinc-500">
+                    <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
                       Photo attached: {item.photoName}
                     </p>
                   )}
-                  {(item.aiAnalysis || item.aiAnalysisStatus === 'unavailable') && (
+                  {(item.aiAnalysis ||
+                    item.aiAnalysisStatus === 'unavailable') && (
                     <div className="mt-3">
                       <AiAnalysisPanel
                         aiAnalysis={item.aiAnalysis}
@@ -666,7 +679,7 @@ export default function ReportIssuePage() {
                       />
                     </div>
                   )}
-                  <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 font-mono text-[10px] text-zinc-500">
+                  <div className="mt-3 flex items-center justify-between border-t border-[var(--border-divider)] pt-2.5 text-[11px] text-[var(--text-muted)]">
                     <span>
                       {item.category} • {item.studentName}
                     </span>

@@ -1,65 +1,56 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-app: #f3f5f7;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border-subtle: #dce2e8;
+  --border-divider: #e2e8f0;
+  --border-input: #cbd5e1;
+  --text-primary: #16202a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #315f85;
+  --accent-hover: #274d6d;
+  --accent-tint: #edf3f7;
+  --accent-border: #c9d8e6;
+  --map-road: #dde7f0;
+}
+
+html.dark {
+  --bg-app: #121821;
+  --bg-card: #1a222e;
+  --bg-subtle: #212b39;
+  --border-subtle: #2d394a;
+  --border-divider: #293545;
+  --border-input: #39475a;
+  --text-primary: #e6edf5;
+  --text-secondary: #b4c0ce;
+  --text-muted: #8c9ab0;
+  --accent: #4e82ad;
+  --accent-hover: #5d92bd;
+  --accent-tint: #1e2e3e;
+  --accent-border: #36536e;
+  --map-road: #2c3f54;
+}
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
     color-scheme: dark;
   }
 
   body {
-    @apply bg-[#08090c] text-zinc-100 antialiased selection:bg-[#b8ff29] selection:text-black;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+    @apply antialiased selection:bg-[#DCE7F0] selection:text-[#16202A] dark:selection:bg-[#2E4C68] dark:selection:text-[#E6EDF5];
   }
-}
-
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.85;
-  }
-  70% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-@keyframes scanSweep {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(420%);
-  }
-}
-
-.animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
-}
-
-.animate-pulse-ring {
-  animation: pulseRing 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-.animate-scan-sweep {
-  animation: scanSweep 7s linear infinite;
-}
-
-.bg-tech-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
 }

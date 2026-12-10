@@ -1,78 +1,76 @@
 const FEATURES = [
   {
-    tag: 'COMPUTER VISION + NLP',
-    title: 'Instant Hazard & Trade Classification',
+    tag: 'AI Triage',
+    title: 'Smart Category & Priority Detection',
     description:
-      'Gemini automatically distinguishes cosmetic wear from urgent electrical, plumbing, or safety risks—before a coordinator even opens the queue.',
-    highlight: true,
+      'Gemini evaluates issue descriptions and locations to recommend Low, Medium, or High priority and suggest the right campus department.',
   },
   {
-    tag: 'SPATIAL AWARENESS',
-    title: 'Building & Floor Pinpointing',
+    tag: 'Campus Mapping',
+    title: 'Building & Room Precision',
     description:
-      'Tag exact campus zones—Engineering labs, hostels, libraries, or quads—so technicians arrive with the right tools on the first trip.',
-    highlight: false,
+      'Capture exact building names, floors, and room numbers so maintenance teams arrive prepared on the first visit.',
   },
   {
-    tag: 'DUPLICATE CLUSTERING',
-    title: 'Smart Signal Consolidation',
+    tag: 'Tracking IDs',
+    title: 'Instant Ticket Receipts',
     description:
-      'Multiple students reporting the same Wi-Fi outage or AC failure collapse into a single high-priority incident instead of flooding staff.',
-    highlight: false,
+      'Every submission receives a unique tracking ID so students can monitor Open, In Progress, and Resolved status updates.',
   },
   {
-    tag: 'VERCEL EDGE SECURITY',
-    title: 'Zero-Exposure AI Backend',
+    tag: 'Server-Side Security',
+    title: 'Protected API Boundaries',
     description:
-      'All Gemini prompts execute inside Vercel serverless functions under /api—your API keys never touch the browser bundle.',
-    highlight: false,
+      'AI requests run strictly inside Vercel serverless functions under /api so API credentials never reach the browser.',
   },
   {
-    tag: 'FIREBASE STORAGE',
-    title: 'Before & After Visual Evidence',
+    tag: 'Reliability',
+    title: 'Resilient Complaint Saving',
     description:
-      'Attach incident photos at report time and technician completion snapshots before marking a ticket resolved.',
-    highlight: false,
+      'Complaints still submit reliably even if AI triage is unavailable, with clear status indicators and local fallback protection.',
   },
   {
-    tag: 'ROLE-BASED ACCESS',
-    title: 'Student & Crew Workspaces',
+    tag: 'Role Separation',
+    title: 'Student & Admin Workspaces',
     description:
-      'Clean reporter views for students and prioritized SLA queues for campus maintenance administrators, backed by Firebase Auth.',
-    highlight: true,
+      'Students view only their own complaints while authorized campus administrators manage the full maintenance queue.',
   },
 ]
 
 export default function KeyFeaturesSection() {
   return (
-    <section id="features" className="border-t border-white/10 py-20 sm:py-24">
+    <section
+      id="features"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-app)] py-10 transition-colors duration-200 sm:py-12"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold tracking-widest text-[#b8ff29] uppercase">
-            02 // Core Capabilities
+          <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+            Key Features
           </p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-white uppercase sm:text-5xl">
-            Engineered for Real Campus Operations.
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Built for everyday campus operations
           </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            Designed around university maintenance workflows—clear
+            accountability for staff and transparent status updates for
+            students.
+          </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className={`rounded-2xl border p-6 transition duration-300 ${
-                feature.highlight
-                  ? 'border-[#b8ff29]/30 bg-gradient-to-b from-[#b8ff29]/[0.07] to-[#0d0f14] hover:border-[#b8ff29]/60'
-                  : 'border-white/10 bg-[#0d0f14] hover:border-white/25'
-              }`}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 transition-colors duration-200 hover:border-[var(--accent)]/50"
             >
-              <span className="font-mono text-[10px] font-bold tracking-widest text-[#b8ff29] uppercase">
+              <span className="inline-block rounded-md border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
                 {feature.tag}
               </span>
-              <h3 className="mt-3 text-lg font-bold tracking-tight text-white">
+              <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
                 {feature.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {feature.description}
               </p>
             </div>

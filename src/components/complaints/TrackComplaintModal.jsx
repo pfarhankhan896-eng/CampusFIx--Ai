@@ -89,37 +89,37 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="track-modal-title"
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#b8ff29]/40 bg-[#0d1016] p-6 shadow-[0_0_60px_rgba(184,255,41,0.16)]"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-input)] bg-[var(--bg-card)] p-6 transition-colors duration-200"
       >
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[11px] font-bold tracking-widest text-[#b8ff29] uppercase">
+          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
             {user
-              ? 'Firestore + Local Lookup'
-              : 'Local Lookup // Sign In For Cloud'}
+              ? 'Cloud Firestore & Local Lookup'
+              : 'Local Browser Lookup (Sign in for Cloud)'}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-md border border-white/10 px-2 py-0.5 font-mono text-xs text-zinc-400 hover:border-white/30 hover:text-white"
+            className="cursor-pointer rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
           >
-            ESC
+            Close
           </button>
         </div>
 
         <h3
           id="track-modal-title"
-          className="mt-3 text-xl font-black tracking-tight text-white uppercase"
+          className="mt-3 text-xl font-bold tracking-tight text-[var(--text-primary)]"
         >
           Track Your Complaint
         </h3>
-        <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
           {user
             ? 'Search your Cloud Firestore tickets and locally saved browser submissions by Tracking ID.'
             : 'Searching complaints saved on this browser. Sign in to view your Cloud Firestore tickets.'}
@@ -131,36 +131,36 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
             value={trackingQuery}
             onChange={(e) => setTrackingQuery(e.target.value)}
             placeholder="Enter Tracking ID (e.g. CF-26-...)"
-            className="flex-1 rounded-xl border border-white/15 bg-[#08090c] px-3.5 py-2.5 font-mono text-xs text-white uppercase placeholder:normal-case placeholder-zinc-600 focus:border-[#b8ff29] focus:outline-none"
+            className="flex-1 rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2 font-mono text-xs text-[var(--text-primary)] uppercase placeholder:font-sans placeholder:normal-case placeholder-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
           />
           <button
             type="submit"
-            className="cursor-pointer rounded-xl bg-[#b8ff29] px-4 py-2.5 font-mono text-xs font-extrabold tracking-wider text-black uppercase hover:bg-[#c8ff57]"
+            className="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
           >
             Find
           </button>
         </form>
 
         {cloudError && (
-          <p className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 font-mono text-xs text-rose-200">
+          <p className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200">
             {cloudError}
           </p>
         )}
 
         {notFoundMessage && (
-          <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 font-mono text-xs text-amber-300">
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
             {notFoundMessage}
           </p>
         )}
 
         {selectedComplaint && (
-          <div className="mt-4 rounded-xl border border-[#b8ff29]/30 bg-[#08090c] p-4">
+          <div className="mt-4 rounded-lg border border-[var(--accent-border)] bg-[var(--bg-subtle)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-sm font-bold text-[#b8ff29]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-sm font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
                   {selectedComplaint.trackingId}
                 </span>
-                <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9px] text-zinc-400 uppercase">
+                <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                   {selectedComplaint.storageMode === 'firestore'
                     ? 'Cloud'
                     : 'Local'}
@@ -169,13 +169,13 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
               </div>
               <StatusBadge status={selectedComplaint.status} />
             </div>
-            <p className="mt-2 text-sm font-semibold text-white">
+            <p className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
               {selectedComplaint.title}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-zinc-400">
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               {selectedComplaint.building} — {selectedComplaint.locationDetails}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
               {selectedComplaint.description}
             </p>
             {(selectedComplaint.aiAnalysis ||
@@ -189,7 +189,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
                 />
               </div>
             )}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 font-mono text-[10px] text-zinc-500">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-divider)] pt-2.5 text-[11px] text-[var(--text-muted)]">
               <span>
                 {selectedComplaint.category} • {selectedComplaint.studentName}
               </span>
@@ -199,29 +199,29 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
               <img
                 src={selectedComplaint.photoDataUrl}
                 alt="Complaint evidence"
-                className="mt-3 max-h-40 rounded-lg border border-white/10 object-cover"
+                className="mt-3 max-h-40 rounded-lg border border-[var(--border-subtle)] object-cover"
               />
             )}
           </div>
         )}
 
         {/* Recent Complaints */}
-        <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="mt-5 border-t border-[var(--border-divider)] pt-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">
               Your Complaints ({recentComplaints.length})
             </span>
             <Link
               to="/report"
               onClick={onClose}
-              className="font-mono text-[11px] font-semibold text-[#b8ff29] hover:underline"
+              className="text-xs font-semibold text-[var(--accent)] hover:underline dark:text-[#9AC2E4]"
             >
               + New Report
             </Link>
           </div>
 
           {recentComplaints.length === 0 ? (
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-[var(--text-muted)]">
               No submitted complaints found yet.
             </p>
           ) : (
@@ -231,16 +231,16 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
                   key={item.trackingId}
                   type="button"
                   onClick={() => handleSelectRecent(item)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#08090c] px-3 py-2 text-left transition hover:border-[#b8ff29]/45"
+                  className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-left transition-colors duration-200 hover:border-[var(--accent)] hover:bg-[var(--accent-tint)]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-white">
-                      <span className="mr-1.5 font-mono text-[#b8ff29]">
+                    <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                      <span className="mr-1.5 font-mono font-semibold text-[var(--accent)] dark:text-[#9AC2E4]">
                         {item.trackingId}
                       </span>
                       {item.title}
                     </p>
-                    <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">
+                    <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
                       {item.storageMode === 'firestore' ? 'Cloud' : 'Local'} •{' '}
                       {item.building} • {formatDate(item.createdAt)}
                     </p>

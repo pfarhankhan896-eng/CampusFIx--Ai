@@ -2,33 +2,31 @@ import { Link } from 'react-router-dom'
 
 export default function FinalCtaSection({ onActionClick }) {
   return (
-    <section className="border-t border-white/10 py-20 sm:py-24">
+    <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-app)] py-10 transition-colors duration-200 sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-[#b8ff29]/30 bg-[#0d1016] px-6 py-14 text-center shadow-[0_0_90px_rgba(184,255,41,0.08)] sm:px-12 sm:py-20">
-          <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[520px] -translate-x-1/2 rounded-full bg-[#b8ff29]/15 blur-3xl" />
-
-          <p className="relative font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase">
-            Ready For Campus Deployment
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-6 py-10 text-center transition-colors duration-200 sm:px-10">
+          <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+            Get Started with CampusFix AI
           </p>
-          <h2 className="relative mx-auto mt-4 max-w-3xl text-3xl font-black tracking-tight text-white uppercase sm:text-5xl">
-            Turn Broken Campus Infrastructure Into Fast Fixes.
+          <h2 className="mx-auto mt-2 max-w-2xl text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Keep campus facilities safe, functional, and accountable
           </h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Built with React, Tailwind CSS v4, Firebase, and Gemini on Vercel.
-            Start logging or tracking maintenance requests in seconds.
+          <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            Submit a maintenance request in under a minute or look up the status
+            of an existing complaint using your tracking ID.
           </p>
 
-          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/report"
-              className="rounded-xl bg-[#b8ff29] px-7 py-3.5 text-sm font-extrabold tracking-wide text-black uppercase shadow-[0_0_30px_rgba(184,255,41,0.35)] transition hover:bg-[#c9ff59] hover:shadow-[0_0_40px_rgba(184,255,41,0.55)]"
+              className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
             >
               Report an Issue
             </Link>
             <button
               type="button"
               onClick={() => onActionClick?.('track')}
-              className="cursor-pointer rounded-xl border border-white/20 bg-white/[0.04] px-7 py-3.5 text-sm font-bold tracking-wide text-white uppercase transition hover:border-[#b8ff29]/50 hover:text-[#b8ff29]"
+              className="cursor-pointer rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
             >
               Track Complaint
             </button>

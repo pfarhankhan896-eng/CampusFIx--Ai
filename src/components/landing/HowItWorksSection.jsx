@@ -1,27 +1,27 @@
 const STEPS = [
   {
-    number: '01',
-    phase: 'REPORT',
-    title: 'Snap & Submit in 15 Seconds',
+    number: '1',
+    phase: 'Report',
+    title: 'Submit an Issue in Seconds',
     description:
-      'Students or faculty log an issue with building location, brief notes, and an optional photo—straight from mobile or desktop.',
-    meta: 'Firebase Auth + Storage',
+      'Students or staff log maintenance requests with building details, a clear description, and an optional photo from any device.',
+    meta: 'Firebase Auth & Storage Ready',
   },
   {
-    number: '02',
-    phase: 'AI ANALYSIS',
-    title: 'Gemini Triages & Routes Safely',
+    number: '2',
+    phase: 'AI Analysis',
+    title: 'Automatic Priority & Routing',
     description:
-      'Our secure Vercel serverless endpoint analyzes severity, identifies trade category (Electrical, Plumbing, IT), and flags hazards.',
-    meta: 'POST /api/analyze-complaint',
+      'Our server-side Gemini endpoint classifies category, urgency (Low, Medium, or High), and recommended campus department.',
+    meta: 'Secure Server Endpoint',
   },
   {
-    number: '03',
-    phase: 'RESOLUTION',
-    title: 'Live Dispatch & Verified Closure',
+    number: '3',
+    phase: 'Resolution',
+    title: 'Track Progress to Closure',
     description:
-      'Maintenance teams receive prioritized work orders, update status in real time, and close tickets with resolution proof.',
-    meta: 'Firestore Real-Time Sync',
+      'Campus maintenance teams review prioritized tickets in the Admin Dashboard and update statuses as repairs are completed.',
+    meta: 'Real-Time Firestore Sync',
   },
 ]
 
@@ -29,55 +29,50 @@ export default function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="border-t border-white/10 py-20 sm:py-24"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] py-10 transition-colors duration-200 sm:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold tracking-widest text-[#b8ff29] uppercase">
-              01 // Operational Loop
+            <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+              How It Works
             </p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-white uppercase sm:text-5xl">
-              Report. Analyze. Resolve.
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Report, analyze, and resolve campus issues
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-zinc-400">
-            Zero paper slips or lost emails. Every complaint moves through a
-            deterministic, AI-assisted dispatch pipeline.
+          <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+            Replace scattered emails and paper slips with a single structured
+            workflow from student report to verified repair.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          {STEPS.map((step, index) => (
+        <div className="mt-7 grid gap-5 lg:grid-cols-3">
+          {STEPS.map((step) => (
             <div
               key={step.number}
-              className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0f14] p-7 transition duration-300 hover:border-[#b8ff29]/45 hover:bg-[#10131a]"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-5 transition-colors duration-200"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-3xl font-black text-white/15 transition group-hover:text-[#b8ff29]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-tint)] text-xs font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
                     {step.number}
                   </span>
-                  <span className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-[#b8ff29] uppercase">
+                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
                     {step.phase}
                   </span>
                 </div>
 
-                <h3 className="mt-6 text-xl font-bold tracking-tight text-white">
+                <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
                   {step.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {step.description}
                 </p>
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[11px] text-zinc-500">
-                <span>{step.meta}</span>
-                {index < STEPS.length - 1 ? (
-                  <span className="text-[#b8ff29]">NEXT →</span>
-                ) : (
-                  <span className="text-emerald-400">CLOSED LOOP ✓</span>
-                )}
+              <div className="mt-5 border-t border-[var(--border-divider)] pt-3 text-xs font-medium text-[var(--text-muted)]">
+                {step.meta}
               </div>
             </div>
           ))}

@@ -1,21 +1,21 @@
 const PIPELINE_STAGES = [
   {
-    label: 'INPUT // STUDENT REPORT',
+    step: 'Step 1',
+    label: 'Student Report Input',
     content:
-      '"Water is dripping from the ceiling right next to the tube light in Engineering Block B, Room 204."',
-    accent: 'text-zinc-200',
+      '"Water is dripping from the ceiling near the overhead light fixture in Engineering Block B, Room 204."',
   },
   {
-    label: 'SECURE SERVER // VERCEL /api/analyze-complaint',
+    step: 'Step 2',
+    label: 'Server-Side Triage (/api/analyze-complaint)',
     content:
-      'Sanitizes input → Applies campus safety rubric → Calls Gemini API server-side with GEMINI_API_KEY.',
-    accent: 'text-[#b8ff29]',
+      'Validates description and campus location, then calls Gemini securely on the server using GEMINI_API_KEY.',
   },
   {
-    label: 'STRUCTURED DISPATCH OUTPUT (DEMO)',
+    step: 'Step 3',
+    label: 'Structured Output (Sample)',
     content:
-      '{ category: "Electrical + Plumbing", urgency: "CRITICAL", hazardFlag: true, crew: "Rapid Facilities B", slaMinutes: 15 }',
-    accent: 'text-emerald-300',
+      'Category: Electrical • Priority: High • Department: Electrical Maintenance • Action: Isolate circuit breaker and inspect ceiling pipe.',
   },
 ]
 
@@ -23,66 +23,62 @@ export default function AiWorkflowSection() {
   return (
     <section
       id="ai-workflow"
-      className="border-t border-white/10 bg-[#0b0d12] py-20 sm:py-24"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] py-10 transition-colors duration-200 sm:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
-            <p className="font-mono text-xs font-semibold tracking-widest text-[#b8ff29] uppercase">
-              03 // AI Intelligence Workflow
+            <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+              AI Intelligence Workflow
             </p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-white uppercase sm:text-4xl">
-              Raw Noise In. Actionable Dispatch Out.
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Clear triage from plain-text reports
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-              Unstructured student messages rarely tell maintenance crews what
-              tools to carry or how dangerous an issue is. CampusFix AI converts
-              plain text and photos into deterministic routing metadata—through a
-              locked server-side API boundary.
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Students describe what they see in everyday language. CampusFix AI
+              turns those notes into consistent priority levels, department
+              routing, and actionable first steps for technicians.
             </p>
 
-            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
+            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--border-divider)] pt-5">
               <div>
-                <p className="font-mono text-2xl font-black text-[#b8ff29]">
-                  &lt; 2s
+                <p className="text-lg font-bold text-[var(--text-primary)]">
+                  Low / Med / High
                 </p>
-                <p className="mt-1 font-mono text-[11px] text-zinc-400 uppercase">
-                  Target AI Triage Latency
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  Validated priority levels
                 </p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-black text-white">100%</p>
-                <p className="mt-1 font-mono text-[11px] text-zinc-400 uppercase">
-                  Server-Side Key Isolation
+                <p className="text-lg font-bold text-[var(--accent)] dark:text-[#8BB8DE]">
+                  Server-Only
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  API key isolated in /api
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] tracking-widest text-zinc-500 uppercase">
-                Triage Execution Trace
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                Sample Triage Workflow
               </span>
-              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400 uppercase">
-                Illustrative Demo Payload
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                Illustrative Example
               </span>
             </div>
 
-            {PIPELINE_STAGES.map((stage, idx) => (
+            {PIPELINE_STAGES.map((stage) => (
               <div
-                key={stage.label}
-                className="relative rounded-xl border border-white/10 bg-[#08090c] p-5 shadow-inner"
+                key={stage.step}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 transition-colors duration-200"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold tracking-widest text-zinc-500 uppercase">
-                    STEP 0{idx + 1} // {stage.label}
-                  </span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#b8ff29]" />
-                </div>
-                <p
-                  className={`mt-2.5 font-mono text-xs leading-relaxed sm:text-sm ${stage.accent}`}
-                >
+                <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+                  {stage.step} — {stage.label}
+                </span>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {stage.content}
                 </p>
               </div>

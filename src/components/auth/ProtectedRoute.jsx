@@ -11,10 +11,10 @@ export default function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-[calc(100vh-70px)] items-center justify-center bg-[#08090c] bg-tech-grid px-4">
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d0f14] px-5 py-3.5 font-mono text-xs tracking-wider text-zinc-300 uppercase">
-          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#b8ff29] shadow-[0_0_10px_#b8ff29]" />
-          Verifying Student Session...
+      <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[var(--bg-app)] px-4 transition-colors duration-200">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-medium text-[var(--text-secondary)]">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+          Verifying student session...
         </div>
       </div>
     )

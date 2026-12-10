@@ -2,71 +2,67 @@ import { useState } from 'react'
 import StatusBadge from '../common/StatusBadge'
 
 /**
- * Illustrative demo incidents for the interactive campus telemetry preview.
- * Real live incidents will load from Firestore in Stage 3.
+ * Illustrative demo incidents for the interactive campus map preview.
+ * Real student/admin complaints load from Firestore on /report and /admin.
  */
 const DEMO_INCIDENTS = [
   {
     id: 'CF-204',
-    zone: 'ENGINEERING BLOCK B // LAB 204',
-    shortLabel: 'ENG-B',
+    zone: 'Engineering Block B — Lab 204',
+    shortLabel: 'Engineering B',
     title: 'Ceiling water leak near overhead LED panel',
-    category: 'Electrical + Plumbing',
-    severity: 'CRITICAL',
+    category: 'Electrical',
+    priority: 'High',
     status: 'critical',
-    confidence: '97.4%',
-    assignedCrew: 'Facilities Rapid Unit 02',
-    eta: '12 mins',
+    assignedCrew: 'Electrical Maintenance',
+    eta: '15 mins',
     summary:
-      'Moisture detected adjacent to 240V lighting conduit. Auto-flagged for breaker isolation before pipe inspection.',
+      'Moisture reported near 240V lighting fixture. Recommended isolating circuit breaker before pipe repair.',
     coords: { x: 24, y: 34 },
     time: '2m ago',
   },
   {
     id: 'CF-189',
-    zone: 'CENTRAL LIBRARY // LEVEL 3 WEST',
-    shortLabel: 'LIB-03',
-    title: 'Mesh access point offline in quiet study wing',
+    zone: 'Central Library — Level 3 West',
+    shortLabel: 'Library',
+    title: 'Wi-Fi access point offline in study wing',
     category: 'IT & Wi-Fi',
-    severity: 'HIGH',
+    priority: 'Medium',
     status: 'in_progress',
-    confidence: '94.1%',
-    assignedCrew: 'Campus NetOps Team',
-    eta: '25 mins',
+    assignedCrew: 'Campus IT & Networking',
+    eta: '30 mins',
     summary:
-      'Packet loss reported by 6 students within 10m radius. Clustered into single AP hardware fault ticket.',
+      'Connectivity drop reported in Level 3 West Wing. Ticket routed to networking team for AP reset.',
     coords: { x: 63, y: 28 },
     time: '9m ago',
   },
   {
     id: 'CF-176',
-    zone: 'NORTH HOSTEL // CORRIDOR 1C',
-    shortLabel: 'DORM-N',
-    title: 'Main stairwell emergency light flickering',
+    zone: 'North Hostel — Corridor 1C',
+    shortLabel: 'North Hostel',
+    title: 'Stairwell emergency light flickering',
     category: 'Safety & Security',
-    severity: 'MEDIUM',
+    priority: 'Medium',
     status: 'open',
-    confidence: '91.8%',
-    assignedCrew: 'Night Maintenance Shift',
+    assignedCrew: 'Evening Facilities Crew',
     eta: '45 mins',
     summary:
-      'Ballast degradation inferred from photo & text report. Scheduled for same-day fixture replacement.',
+      'Ballast replacement needed in stairwell 1C to maintain safe nighttime visibility.',
     coords: { x: 46, y: 71 },
     time: '24m ago',
   },
   {
     id: 'CF-162',
-    zone: 'SCIENCE QUAD // AUDITORIUM',
-    shortLabel: 'SCI-Q',
+    zone: 'Science Quad — Auditorium',
+    shortLabel: 'Science Quad',
     title: 'HVAC chiller rattling & warm airflow',
-    category: 'HVAC & Climate',
-    severity: 'RESOLVED',
+    category: 'Other',
+    priority: 'Low',
     status: 'resolved',
-    confidence: '96.0%',
     assignedCrew: 'Mechanical Team A',
-    eta: 'Closed',
+    eta: 'Completed',
     summary:
-      'Damper actuator recalibrated and verified by technician photo upload.',
+      'Damper actuator recalibrated and verified operational by facilities technician.',
     coords: { x: 76, y: 65 },
     time: '1h ago',
   },
@@ -78,103 +74,70 @@ export default function CampusMapTelemetry() {
     DEMO_INCIDENTS.find((item) => item.id === activeId) || DEMO_INCIDENTS[0]
 
   return (
-    <div className="relative rounded-2xl border border-white/10 bg-[#0d0f14] p-4 shadow-[0_0_80px_rgba(0,0,0,0.75)] sm:p-5">
-      {/* Top Telemetry Bar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#b8ff29] shadow-[0_0_10px_#b8ff29]" />
-          <span className="font-mono text-xs font-semibold tracking-wider text-zinc-200 uppercase">
-            Campus Sector Grid // Live Telemetry
+    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition-colors duration-200 sm:p-5">
+      {/* Header */}
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] pb-3">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+          <span className="text-sm font-semibold text-[var(--text-primary)]">
+            Campus Issue Map Overview
           </span>
         </div>
-        <span className="rounded border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-widest text-[#b8ff29] uppercase">
+        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
           Illustrative Demo Data
         </span>
       </div>
 
-      {/* Main Tactical Map + Floating AI Panel */}
-      <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#07080b]">
-        {/* Subtle vertical scan sweep */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#b8ff29]/10 via-[#b8ff29]/[0.02] to-transparent animate-scan-sweep" />
-
-        {/* Custom Architectural SVG Campus Map */}
-        <div className="relative aspect-[16/11] w-full sm:aspect-[16/10]">
+      {/* Campus Map + Selected Inspection Card */}
+      <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+        <div className="relative aspect-[16/9] w-full">
           <svg
-            viewBox="0 0 800 500"
+            viewBox="0 0 800 450"
             className="h-full w-full select-none"
             role="img"
-            aria-label="Interactive Campus Maintenance Telemetry Map"
+            aria-label="Interactive Campus Maintenance Map"
           >
-            <defs>
-              <pattern
-                id="campusGrid"
-                width="40"
-                height="40"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M 40 0 L 0 0 0 40"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.045)"
-                  strokeWidth="1"
-                />
-              </pattern>
-              <radialGradient id="limeGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#b8ff29" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#b8ff29" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-
-            {/* Grid Background */}
-            <rect width="800" height="500" fill="url(#campusGrid)" />
-            <circle cx="200" cy="180" r="180" fill="url(#limeGlow)" />
+            <rect width="800" height="450" fill="var(--bg-app)" />
 
             {/* Campus Perimeter & Walkways */}
-            <path
-              d="M 60 80 L 740 80 L 740 430 L 60 430 Z"
-              fill="none"
-              stroke="rgba(255,255,255,0.08)"
-              strokeDasharray="6 6"
+            <rect
+              x="56"
+              y="52"
+              width="688"
+              height="352"
+              rx="10"
+              fill="var(--bg-card)"
+              stroke="var(--border-subtle)"
               strokeWidth="1.5"
             />
-            {/* Main Arterial Paths */}
             <path
-              d="M 90 250 L 710 250 M 395 85 L 395 420 M 190 165 L 510 345"
+              d="M 88 228 L 712 228 M 395 70 L 395 386 M 200 154 L 520 315"
               fill="none"
-              stroke="rgba(184,255,41,0.14)"
-              strokeWidth="2"
+              stroke="var(--map-road)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
             />
 
             {/* Building 1: Engineering Block */}
             <g>
               <rect
                 x="105"
-                y="110"
+                y="92"
                 width="175"
-                height="110"
+                height="100"
                 rx="6"
-                fill="#11151d"
-                stroke="rgba(255,255,255,0.18)"
+                fill="var(--bg-subtle)"
+                stroke="var(--border-input)"
                 strokeWidth="1.5"
               />
-              <rect
-                x="118"
-                y="122"
-                width="65"
-                height="35"
-                rx="2"
-                fill="rgba(184,255,41,0.06)"
-                stroke="rgba(184,255,41,0.22)"
-              />
               <text
-                x="118"
-                y="206"
-                fill="#71717a"
-                fontSize="10"
-                fontFamily="monospace"
-                letterSpacing="1.5"
+                x="120"
+                y="176"
+                fill="var(--text-secondary)"
+                fontSize="12"
+                fontWeight="600"
               >
-                01 // ENGINEERING B
+                Engineering Block B
               </text>
             </g>
 
@@ -182,37 +145,22 @@ export default function CampusMapTelemetry() {
             <g>
               <rect
                 x="430"
-                y="95"
+                y="82"
                 width="195"
-                height="115"
+                height="105"
                 rx="6"
-                fill="#11151d"
-                stroke="rgba(255,255,255,0.18)"
+                fill="var(--bg-subtle)"
+                stroke="var(--border-input)"
                 strokeWidth="1.5"
               />
-              <line
-                x1="450"
-                y1="130"
-                x2="605"
-                y2="130"
-                stroke="rgba(255,255,255,0.08)"
-              />
-              <line
-                x1="450"
-                y1="152"
-                x2="605"
-                y2="152"
-                stroke="rgba(255,255,255,0.08)"
-              />
               <text
-                x="445"
-                y="196"
-                fill="#71717a"
-                fontSize="10"
-                fontFamily="monospace"
-                letterSpacing="1.5"
+                x="448"
+                y="170"
+                fill="var(--text-secondary)"
+                fontSize="12"
+                fontWeight="600"
               >
-                02 // CENTRAL LIBRARY
+                Central Library
               </text>
             </g>
 
@@ -220,23 +168,22 @@ export default function CampusMapTelemetry() {
             <g>
               <rect
                 x="235"
-                y="295"
+                y="266"
                 width="205"
-                height="105"
+                height="98"
                 rx="6"
-                fill="#11151d"
-                stroke="rgba(255,255,255,0.18)"
+                fill="var(--bg-subtle)"
+                stroke="var(--border-input)"
                 strokeWidth="1.5"
               />
               <text
-                x="250"
-                y="386"
-                fill="#71717a"
-                fontSize="10"
-                fontFamily="monospace"
-                letterSpacing="1.5"
+                x="252"
+                y="348"
+                fill="var(--text-secondary)"
+                fontSize="12"
+                fontWeight="600"
               >
-                03 // NORTH HOSTEL
+                North Hostel
               </text>
             </g>
 
@@ -244,71 +191,45 @@ export default function CampusMapTelemetry() {
             <g>
               <rect
                 x="525"
-                y="280"
+                y="256"
                 width="175"
-                height="115"
+                height="104"
                 rx="6"
-                fill="#11151d"
-                stroke="rgba(255,255,255,0.18)"
-                strokeWidth="1.5"
-              />
-              <circle
-                cx="612"
-                cy="325"
-                r="24"
-                fill="none"
-                stroke="rgba(255,255,255,0.1)"
+                fill="var(--bg-subtle)"
+                stroke="var(--border-input)"
                 strokeWidth="1.5"
               />
               <text
-                x="540"
-                y="382"
-                fill="#71717a"
-                fontSize="10"
-                fontFamily="monospace"
-                letterSpacing="1.5"
+                x="542"
+                y="344"
+                fill="var(--text-secondary)"
+                fontSize="12"
+                fontWeight="600"
               >
-                04 // SCIENCE QUAD
+                Science Quad
               </text>
             </g>
 
-            {/* Coordinate HUD markers */}
             <text
-              x="24"
-              y="32"
-              fill="#52525b"
-              fontSize="10"
-              fontFamily="monospace"
+              x="64"
+              y="36"
+              fill="var(--text-muted)"
+              fontSize="11"
+              fontWeight="500"
             >
-              GRID 04 // 12.97°N 77.59°E
-            </text>
-            <text
-              x="640"
-              y="475"
-              fill="#52525b"
-              fontSize="10"
-              fontFamily="monospace"
-            >
-              CLICK NODES TO INSPECT
+              Select a building pin to inspect sample AI triage details
             </text>
           </svg>
 
-          {/* Interactive Glowing Issue Markers */}
+          {/* Clickable Building Issue Markers */}
           {DEMO_INCIDENTS.map((incident) => {
             const isSelected = incident.id === activeIncident.id
             const dotColor =
               incident.status === 'critical'
-                ? 'bg-rose-400 shadow-[0_0_16px_#fb7185]'
+                ? 'bg-rose-600 dark:bg-rose-500'
                 : incident.status === 'resolved'
-                  ? 'bg-emerald-400 shadow-[0_0_14px_#34d399]'
-                  : 'bg-[#b8ff29] shadow-[0_0_16px_#b8ff29]'
-
-            const ringColor =
-              incident.status === 'critical'
-                ? 'border-rose-400'
-                : incident.status === 'resolved'
-                  ? 'border-emerald-400'
-                  : 'border-[#b8ff29]'
+                  ? 'bg-emerald-600 dark:bg-emerald-500'
+                  : 'bg-[var(--accent)]'
 
             return (
               <button
@@ -323,18 +244,17 @@ export default function CampusMapTelemetry() {
                 aria-label={`Inspect ${incident.id} ${incident.title}`}
               >
                 <span
-                  className={`absolute inset-0 -m-2.5 rounded-full border ${ringColor} animate-pulse-ring`}
-                />
-                <span
-                  className={`relative flex h-4 w-4 items-center justify-center rounded-full border border-black/60 transition-transform ${dotColor} ${
-                    isSelected ? 'scale-125 ring-2 ring-white' : 'group-hover:scale-110'
+                  className={`mx-auto flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[var(--bg-card)] transition-transform ${dotColor} ${
+                    isSelected
+                      ? 'scale-125 ring-2 ring-[var(--accent)]/40'
+                      : 'group-hover:scale-110'
                   }`}
                 />
                 <span
-                  className={`mt-1.5 block rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap transition ${
+                  className={`mt-1 block rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 ${
                     isSelected
-                      ? 'border-[#b8ff29]/60 bg-black/90 text-[#b8ff29]'
-                      : 'border-white/15 bg-black/80 text-zinc-300 group-hover:border-white/35'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      : 'border-[var(--border-input)] bg-[var(--bg-card)] text-[var(--text-secondary)] group-hover:border-[var(--accent)]'
                   }`}
                 >
                   {incident.shortLabel}
@@ -344,45 +264,53 @@ export default function CampusMapTelemetry() {
           })}
         </div>
 
-        {/* Floating AI Complaint Analysis Panel */}
-        <div className="animate-float-slow border-t border-white/10 bg-[#10131a]/95 p-4 backdrop-blur-xl lg:absolute lg:right-3 lg:bottom-3 lg:w-[340px] lg:rounded-xl lg:border lg:border-[#b8ff29]/30 lg:shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-bold tracking-widest text-[#b8ff29] uppercase">
-              AI Triage Engine // {activeIncident.id}
-            </span>
-            <StatusBadge
-              status={activeIncident.status}
-              label={activeIncident.severity}
-            />
+        {/* Selected Incident Summary Panel */}
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition-colors duration-200">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+                AI Triage Preview • {activeIncident.id}
+              </span>
+              <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                Priority: {activeIncident.priority}
+              </span>
+            </div>
+            <StatusBadge status={activeIncident.status} />
           </div>
 
-          <p className="mt-2 text-sm font-semibold text-white">
+          <p className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
             {activeIncident.title}
           </p>
-          <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {activeIncident.zone}
           </p>
 
-          <p className="mt-2.5 rounded-lg border border-white/10 bg-black/40 p-2.5 text-xs leading-relaxed text-zinc-300">
+          <p className="mt-2.5 rounded-lg border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
             {activeIncident.summary}
           </p>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-2.5 font-mono text-[10px]">
+          <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--border-divider)] pt-2.5 text-xs">
             <div>
-              <span className="block text-zinc-500 uppercase">Category</span>
-              <span className="font-semibold text-zinc-200">
+              <span className="block text-[11px] text-[var(--text-muted)]">
+                Category
+              </span>
+              <span className="font-medium text-[var(--text-primary)]">
                 {activeIncident.category}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">Confidence</span>
-              <span className="font-semibold text-[#b8ff29]">
-                {activeIncident.confidence}
+              <span className="block text-[11px] text-[var(--text-muted)]">
+                Department
+              </span>
+              <span className="font-medium text-[var(--text-primary)]">
+                {activeIncident.assignedCrew}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">Dispatch</span>
-              <span className="font-semibold text-zinc-200">
+              <span className="block text-[11px] text-[var(--text-muted)]">
+                Target ETA
+              </span>
+              <span className="font-medium text-[var(--text-primary)]">
                 {activeIncident.eta}
               </span>
             </div>
@@ -390,14 +318,14 @@ export default function CampusMapTelemetry() {
         </div>
       </div>
 
-      {/* Compact Maintenance Activity Feed */}
-      <div className="mt-4 rounded-xl border border-white/10 bg-[#090b0f] p-3.5">
-        <div className="mb-2.5 flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
-            Maintenance Activity Feed (Demo)
+      {/* Compact Recent Maintenance Activity Feed */}
+      <div className="mt-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 transition-colors duration-200">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-xs font-semibold text-[var(--text-secondary)]">
+            Recent Campus Activity (Demo)
           </span>
-          <span className="font-mono text-[11px] text-zinc-500">
-            4 Active Signals
+          <span className="text-xs text-[var(--text-muted)]">
+            4 sample tickets
           </span>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -408,20 +336,20 @@ export default function CampusMapTelemetry() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveId(item.id)}
-                className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition ${
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors duration-200 ${
                   selected
-                    ? 'border-[#b8ff29]/45 bg-[#b8ff29]/[0.07]'
-                    : 'border-white/5 bg-white/[0.02] hover:border-white/15'
+                    ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-input)]'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-zinc-100">
-                    <span className="mr-1.5 font-mono text-[#b8ff29]">
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                    <span className="mr-1.5 font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
                       {item.id}
                     </span>
                     {item.title}
                   </p>
-                  <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">
+                  <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
                     {item.assignedCrew} • {item.time}
                   </p>
                 </div>

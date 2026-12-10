@@ -1,18 +1,19 @@
 const PRIORITY_STYLES = {
-  High: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
-  Medium: 'border-amber-400/40 bg-amber-400/15 text-amber-300',
-  Low: 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300',
+  High: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200',
+  Medium:
+    'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200',
+  Low: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200',
 }
 
 export function PriorityBadge({ priority }) {
   if (!priority) return null
   const style =
     PRIORITY_STYLES[priority] ||
-    'border-white/15 bg-white/[0.05] text-zinc-300'
+    'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${style}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-200 ${style}`}
     >
       Priority: {priority}
     </span>
@@ -28,46 +29,46 @@ export default function AiAnalysisPanel({
   if (aiAnalysisStatus === 'completed' && aiAnalysis) {
     return (
       <div
-        className={`rounded-xl border border-[#b8ff29]/30 bg-[#b8ff29]/[0.04] ${
+        className={`rounded-lg border border-[var(--accent-border)] bg-[var(--accent-tint)] transition-colors duration-200 ${
           compact ? 'p-3' : 'p-4'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-bold tracking-widest text-[#b8ff29] uppercase">
-            Gemini AI Triage
+          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#9AC2E4]">
+            AI Triage Analysis
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <PriorityBadge priority={aiAnalysis.priority} />
-            <span className="rounded border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[10px] text-zinc-200">
+            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
               {aiAnalysis.category}
             </span>
           </div>
         </div>
 
         <p
-          className={`mt-2 leading-relaxed text-zinc-200 ${
+          className={`mt-2 leading-relaxed text-[var(--text-primary)] ${
             compact ? 'text-xs' : 'text-sm'
           }`}
         >
           {aiAnalysis.summary}
         </p>
 
-        <div
-          className={`mt-2.5 grid gap-2 border-t border-white/10 pt-2.5 font-mono text-[11px] ${
-            compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2'
-          }`}
-        >
+        <div className="mt-2.5 grid gap-2 border-t border-[var(--accent-border)] pt-2.5 text-xs sm:grid-cols-2">
           <div>
-            <span className="block text-[10px] text-zinc-500 uppercase">
+            <span className="block text-[11px] font-medium text-[var(--text-muted)]">
               Department
             </span>
-            <span className="text-zinc-200">{aiAnalysis.department}</span>
+            <span className="font-medium text-[var(--text-primary)]">
+              {aiAnalysis.department}
+            </span>
           </div>
           <div>
-            <span className="block text-[10px] text-zinc-500 uppercase">
+            <span className="block text-[11px] font-medium text-[var(--text-muted)]">
               Suggested Action
             </span>
-            <span className="text-zinc-300">{aiAnalysis.suggestedAction}</span>
+            <span className="text-[var(--text-secondary)]">
+              {aiAnalysis.suggestedAction}
+            </span>
           </div>
         </div>
       </div>
@@ -77,19 +78,19 @@ export default function AiAnalysisPanel({
   if (aiAnalysisStatus === 'unavailable' || aiError) {
     return (
       <div
-        className={`rounded-xl border border-amber-400/25 bg-amber-400/[0.05] ${
+        className={`rounded-lg border border-amber-200 bg-amber-50 transition-colors duration-200 dark:border-amber-700/60 dark:bg-amber-950/40 ${
           compact ? 'px-3 py-2.5' : 'px-4 py-3'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-bold tracking-widest text-amber-300 uppercase">
+          <span className="text-xs font-semibold text-amber-800 dark:text-amber-200">
             AI Analysis Unavailable
           </span>
-          <span className="font-mono text-[10px] text-zinc-400 uppercase">
-            Manual Triage Pending
+          <span className="text-xs text-amber-700 dark:text-amber-300">
+            Manual Review
           </span>
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+        <p className="mt-1 text-xs leading-relaxed text-amber-800 dark:text-amber-200/90">
           {aiError ||
             'Gemini AI triage was unavailable when this complaint was submitted. The complaint was saved without AI metadata.'}
         </p>

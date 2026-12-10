@@ -10,80 +10,75 @@ export default function HomePage({ onActionClick }) {
   const { isConfigured } = useAuth()
 
   return (
-    <div className="relative overflow-hidden bg-[#08090c]">
-      {/* Ambient Radial Lime Glow */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[780px] -translate-x-1/2 rounded-full bg-[#b8ff29]/10 blur-[140px]" />
-
+    <div className="bg-[var(--bg-app)] transition-colors duration-200">
       {/* Hero Section */}
-      <section className="relative bg-tech-grid pt-14 pb-20 sm:pt-20 sm:pb-24">
+      <section className="py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Left Column: Bold Oversized Copy + CTAs */}
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left Column */}
             <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#b8ff29]/30 bg-[#b8ff29]/10 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-widest text-[#b8ff29] uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#b8ff29]" />
-                AI-Powered Campus Maintenance
-              </div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+                Campus Maintenance Management
+              </span>
 
-              <h1 className="mt-6 text-5xl leading-[0.95] font-black tracking-tighter text-white uppercase sm:text-6xl xl:text-7xl">
-                YOUR CAMPUS.{' '}
-                <span className="text-[#b8ff29] drop-shadow-[0_0_24px_rgba(184,255,41,0.28)]">
-                  WE KEEP IT RUNNING.
+              <h1 className="mt-4 text-3xl leading-tight font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[42px]">
+                Your campus.{' '}
+                <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                  We keep it running.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
-                Report broken labs, electrical faults, Wi-Fi dead zones, or
-                facility hazards in seconds. Gemini AI classifies urgency and
-                routes campus crews automatically.
+              <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                Report lab faults, electrical hazards, plumbing leaks, or Wi-Fi
+                outages in seconds. AI triage classifies urgency and routes
+                requests directly to the responsible maintenance unit.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   to="/report"
-                  className="rounded-xl bg-[#b8ff29] px-6 py-3.5 text-sm font-extrabold tracking-wide text-black uppercase shadow-[0_0_28px_rgba(184,255,41,0.35)] transition hover:bg-[#c8ff57] hover:shadow-[0_0_40px_rgba(184,255,41,0.55)]"
+                  className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
                 >
-                  Report an Issue →
+                  Report an Issue
                 </Link>
                 <button
                   type="button"
                   onClick={() => onActionClick?.('track')}
-                  className="cursor-pointer rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3.5 text-sm font-bold tracking-wide text-white uppercase transition hover:border-[#b8ff29]/50 hover:text-[#b8ff29]"
+                  className="cursor-pointer rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
                 >
                   Track Complaint
                 </button>
               </div>
 
-              {/* Compact Tech Stack / Readiness Telemetry */}
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6 font-mono">
+              <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[var(--border-subtle)] pt-5">
                 <div>
-                  <span className="block text-[10px] tracking-widest text-zinc-500 uppercase">
-                    Triage Engine
+                  <span className="block text-xs text-[var(--text-muted)]">
+                    AI Triage
                   </span>
-                  <span className="mt-1 block text-xs font-bold text-zinc-200">
-                    Gemini /api
+                  <span className="mt-0.5 block text-sm font-semibold text-[var(--text-primary)]">
+                    Server /api
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[10px] tracking-widest text-zinc-500 uppercase">
-                    Data Layer
+                  <span className="block text-xs text-[var(--text-muted)]">
+                    Database
                   </span>
-                  <span className="mt-1 block text-xs font-bold text-zinc-200">
-                    {isConfigured ? 'Firebase Live' : 'Firebase Ready'}
+                  <span className="mt-0.5 block text-sm font-semibold text-[var(--text-primary)]">
+                    {isConfigured ? 'Firestore Live' : 'Firebase Ready'}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[10px] tracking-widest text-zinc-500 uppercase">
-                    Preview Mode
+                  <span className="block text-xs text-[var(--text-muted)]">
+                    Access
                   </span>
-                  <span className="mt-1 block text-xs font-bold text-[#b8ff29]">
-                    Demo Active
+                  <span className="mt-0.5 block text-sm font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+                    Student & Admin
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Interactive Campus Map + Floating AI Panel + Feed */}
+            {/* Right Column: Interactive Campus Map */}
             <div id="live-telemetry" className="lg:col-span-7">
               <CampusMapTelemetry />
             </div>
@@ -96,10 +91,12 @@ export default function HomePage({ onActionClick }) {
       <AiWorkflowSection />
       <FinalCtaSection onActionClick={onActionClick} />
 
-      <footer className="border-t border-white/10 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 font-mono text-xs text-zinc-500 sm:flex-row sm:px-6 lg:px-8">
-          <span>CAMPUSFIX.AI // INDUSTRIAL CAMPUS MAINTENANCE PLATFORM</span>
-          <span>LANDING UI PREVIEW • ILLUSTRATIVE DEMO TELEMETRY</span>
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] py-6 transition-colors duration-200">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6 lg:px-8">
+          <span className="font-medium text-[var(--text-secondary)]">
+            CampusFix AI — Campus Complaint & Maintenance Management
+          </span>
+          <span>Campus map preview uses illustrative demo data</span>
         </div>
       </footer>
     </div>

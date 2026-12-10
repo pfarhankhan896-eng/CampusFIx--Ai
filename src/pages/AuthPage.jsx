@@ -111,74 +111,75 @@ export default function AuthPage({ mode = 'login' }) {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-70px)] bg-[#08090c] bg-tech-grid py-14 sm:py-20">
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[560px] -translate-x-1/2 rounded-full bg-[#b8ff29]/10 blur-[130px]" />
-
-      <div className="relative mx-auto max-w-md px-4 sm:px-6">
-        <div className="mb-6">
+    <div className="min-h-[calc(100vh-64px)] bg-[var(--bg-app)] py-10 transition-colors duration-200 sm:py-12">
+      <div className="mx-auto max-w-md px-4 sm:px-6">
+        <div className="mb-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-zinc-400 uppercase transition hover:text-[#b8ff29]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
           >
-            ← Back to Command Home
+            ← Back to Home
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#0d0f14] p-6 shadow-[0_0_80px_rgba(0,0,0,0.75)] sm:p-8">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors duration-200 sm:p-7">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-bold tracking-widest text-[#b8ff29] uppercase">
-              Firebase Auth // Student Access
+            <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+              Student Portal Access
             </span>
-            <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400 uppercase">
-              {isConfigured ? 'SDK Ready' : 'Missing .env'}
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+              {isConfigured ? 'Firebase Ready' : 'Missing .env'}
             </span>
           </div>
 
-          <h1 className="mt-3 text-2xl font-black tracking-tight text-white uppercase sm:text-3xl">
-            {isRegister ? 'Create Student Account' : 'Student Sign In'}
+          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            {isRegister ? 'Create Student Account' : 'Sign In'}
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             {redirectedFromProtected
-              ? 'Sign in or register to report campus maintenance issues.'
+              ? 'Sign in or register to submit and view campus maintenance requests.'
               : isRegister
-                ? 'Register with your email and password to submit campus complaints.'
+                ? 'Register with your email and password to report campus issues.'
                 : 'Sign in with your registered email and password to continue.'}
           </p>
 
-          {/* Mode Tabs */}
-          <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#08090c] p-1">
+          {/* Mode Switcher */}
+          <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1">
             <Link
               to="/login"
               state={location.state}
-              className={`rounded-lg py-2 text-center font-mono text-xs font-bold tracking-wider uppercase transition ${
+              className={`rounded-md py-2 text-center text-xs font-medium transition-colors duration-200 ${
                 !isRegister
-                  ? 'bg-[#b8ff29] text-black'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              Login
+              Sign In
             </Link>
             <Link
               to="/register"
               state={location.state}
-              className={`rounded-lg py-2 text-center font-mono text-xs font-bold tracking-wider uppercase transition ${
+              className={`rounded-md py-2 text-center text-xs font-medium transition-colors duration-200 ${
                 isRegister
-                  ? 'bg-[#b8ff29] text-black'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               Register
             </Link>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
             {isRegister && (
               <div>
                 <label
                   htmlFor="authFullName"
-                  className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
-                  Full Name <span className="text-[#b8ff29]">*</span>
+                  Full Name{' '}
+                  <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                    *
+                  </span>
                 </label>
                 <input
                   id="authFullName"
@@ -190,10 +191,10 @@ export default function AuthPage({ mode = 'login' }) {
                   }
                   placeholder="e.g. Aarav Sharma"
                   aria-invalid={Boolean(errors.fullName)}
-                  className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                 />
                 {errors.fullName && (
-                  <p className="mt-1.5 font-mono text-xs text-rose-400">
+                  <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                     {errors.fullName}
                   </p>
                 )}
@@ -203,9 +204,12 @@ export default function AuthPage({ mode = 'login' }) {
             <div>
               <label
                 htmlFor="authEmail"
-                className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                Email Address <span className="text-[#b8ff29]">*</span>
+                Email Address{' '}
+                <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                  *
+                </span>
               </label>
               <input
                 id="authEmail"
@@ -215,10 +219,10 @@ export default function AuthPage({ mode = 'login' }) {
                 onChange={(e) => handleFieldChange('email', e.target.value)}
                 placeholder="student@campus.edu"
                 aria-invalid={Boolean(errors.email)}
-                className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
               />
               {errors.email && (
-                <p className="mt-1.5 font-mono text-xs text-rose-400">
+                <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                   {errors.email}
                 </p>
               )}
@@ -228,14 +232,17 @@ export default function AuthPage({ mode = 'login' }) {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="authPassword"
-                  className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
-                  Password <span className="text-[#b8ff29]">*</span>
+                  Password{' '}
+                  <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                    *
+                  </span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="cursor-pointer font-mono text-[11px] text-zinc-400 hover:text-[#b8ff29]"
+                  className="cursor-pointer text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -248,10 +255,10 @@ export default function AuthPage({ mode = 'login' }) {
                 onChange={(e) => handleFieldChange('password', e.target.value)}
                 placeholder="Minimum 6 characters"
                 aria-invalid={Boolean(errors.password)}
-                className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
               />
               {errors.password && (
-                <p className="mt-1.5 font-mono text-xs text-rose-400">
+                <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                   {errors.password}
                 </p>
               )}
@@ -261,9 +268,12 @@ export default function AuthPage({ mode = 'login' }) {
               <div>
                 <label
                   htmlFor="authConfirmPassword"
-                  className="block text-xs font-semibold tracking-wide text-zinc-200 uppercase"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
-                  Confirm Password <span className="text-[#b8ff29]">*</span>
+                  Confirm Password{' '}
+                  <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                    *
+                  </span>
                 </label>
                 <input
                   id="authConfirmPassword"
@@ -275,10 +285,10 @@ export default function AuthPage({ mode = 'login' }) {
                   }
                   placeholder="Re-enter password"
                   aria-invalid={Boolean(errors.confirmPassword)}
-                  className="mt-2 w-full rounded-xl border border-white/15 bg-[#08090c] px-4 py-3 text-sm text-white placeholder-zinc-600 transition focus:border-[#b8ff29] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors duration-200 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 focus:outline-none"
                 />
                 {errors.confirmPassword && (
-                  <p className="mt-1.5 font-mono text-xs text-rose-400">
+                  <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                     {errors.confirmPassword}
                   </p>
                 )}
@@ -288,7 +298,7 @@ export default function AuthPage({ mode = 'login' }) {
             {authError && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-300"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200"
               >
                 {authError}
               </div>
@@ -297,15 +307,15 @@ export default function AuthPage({ mode = 'login' }) {
             <button
               type="submit"
               disabled={isSubmitting || loading}
-              className="mt-2 w-full cursor-pointer rounded-xl bg-[#b8ff29] px-6 py-3.5 text-sm font-extrabold tracking-wide text-black uppercase shadow-[0_0_24px_rgba(184,255,41,0.3)] transition hover:bg-[#c8ff57] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 w-full cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting
                 ? isRegister
                   ? 'Creating Account...'
                   : 'Signing In...'
                 : isRegister
-                  ? 'Create Student Account →'
-                  : 'Sign In →'}
+                  ? 'Create Student Account'
+                  : 'Sign In'}
             </button>
           </form>
         </div>

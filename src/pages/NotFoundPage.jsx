@@ -2,23 +2,24 @@ import { Link } from 'react-router-dom'
 
 export default function NotFoundPage() {
   return (
-    <main className="mx-auto flex max-w-5xl flex-col items-center justify-center px-4 py-28 text-center">
-      <p className="font-mono text-xs font-bold tracking-widest text-[#b8ff29] uppercase">
-        Error 404 // Route Not Mapped
-      </p>
-      <h1 className="mt-3 text-4xl font-black tracking-tight text-white uppercase sm:text-5xl">
-        Sector Not Found
-      </h1>
-      <p className="mt-3 max-w-md text-sm text-zinc-400">
-        The route you requested is outside the active CampusFix AI command
-        surface.
-      </p>
-      <Link
-        to="/"
-        className="mt-8 rounded-xl bg-[#b8ff29] px-6 py-3 text-xs font-extrabold tracking-wider text-black uppercase shadow-[0_0_24px_rgba(184,255,41,0.3)] transition hover:bg-[#c8ff57]"
-      >
-        Return to Command Home
-      </Link>
+    <main className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-20 text-center">
+      <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 transition-colors duration-200 sm:p-10">
+        <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+          404 Error
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          Page not found
+        </h1>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+          The page you requested does not exist or has been moved.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-block rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
+        >
+          Back to Home
+        </Link>
+      </div>
     </main>
   )
 }

@@ -11,10 +11,10 @@ export default function AdminRoute({ children }) {
 
   if (loading || adminLoading) {
     return (
-      <div className="flex min-h-[calc(100vh-70px)] items-center justify-center bg-[#08090c] bg-tech-grid px-4">
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d0f14] px-5 py-3.5 font-mono text-xs tracking-wider text-zinc-300 uppercase">
-          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#b8ff29] shadow-[0_0_10px_#b8ff29]" />
-          Verifying Admin Authorization...
+      <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[var(--bg-app)] px-4 transition-colors duration-200">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-medium text-[var(--text-secondary)]">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+          Verifying admin access...
         </div>
       </div>
     )
@@ -26,29 +26,33 @@ export default function AdminRoute({ children }) {
 
   if (!isAdmin) {
     return (
-      <main className="flex min-h-[calc(100vh-70px)] items-center justify-center bg-[#08090c] bg-tech-grid px-4 py-16">
-        <div className="w-full max-w-lg rounded-2xl border border-rose-500/35 bg-[#0d0f14] p-7 text-center shadow-[0_0_70px_rgba(244,63,94,0.08)] sm:p-9">
-          <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/10 px-3 py-1 font-mono text-[11px] font-bold tracking-widest text-rose-300 uppercase">
-            403 // Admin Access Required
+      <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[var(--bg-app)] px-4 py-12 transition-colors duration-200">
+        <div className="w-full max-w-lg rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-center sm:p-8">
+          <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200">
+            403 — Admin Access Required
           </span>
-          <h1 className="mt-4 text-2xl font-black tracking-tight text-white uppercase sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Restricted Operations Console
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
             Your signed-in account ({user.email}) does not have admin
             privileges. Admin access is granted strictly via trusted Firebase
-            custom claims or the server-protected <code>admins</code> allowlist.
+            custom claims or the server-protected{' '}
+            <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-xs text-[var(--text-primary)]">
+              admins
+            </code>{' '}
+            allowlist.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/"
-              className="rounded-xl border border-white/15 bg-white/[0.03] px-5 py-2.5 text-xs font-bold tracking-wider text-zinc-200 uppercase transition hover:border-white/30 hover:text-white"
+              className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
             >
-              ← Command Home
+              ← Back to Home
             </Link>
             <Link
               to="/report"
-              className="rounded-xl bg-[#b8ff29] px-5 py-2.5 text-xs font-extrabold tracking-wider text-black uppercase transition hover:bg-[#c8ff57]"
+              className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]"
             >
               Student Report Page
             </Link>
