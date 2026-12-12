@@ -186,7 +186,7 @@ export default function AdminDashboardPage() {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+            <span className="inline-flex items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
               Admin Console
             </span>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -230,10 +230,10 @@ export default function AdminDashboardPage() {
             </p>
           </div>
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 transition-colors duration-200 sm:p-5">
-            <span className="text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+            <span className="text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
               In Progress
             </span>
-            <p className="mt-1 text-2xl font-bold text-[var(--accent)] dark:text-[#9AC2E4] sm:text-3xl">
+            <p className="mt-1 text-2xl font-bold text-[var(--accent)] dark:text-[var(--accent)] sm:text-3xl">
               {counts.inProgress}
             </p>
           </div>
@@ -346,7 +346,7 @@ export default function AdminDashboardPage() {
                         className="align-top transition hover:bg-[var(--bg-subtle)]/70"
                       >
                         <td className="px-4 py-4 whitespace-nowrap">
-                          <span className="block font-mono text-xs font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
+                          <span className="block font-mono text-xs font-bold text-[var(--accent)] dark:text-[var(--accent)]">
                             {complaint.trackingId}
                           </span>
                           <span className="mt-1 block text-xs text-[var(--text-muted)]">
@@ -425,7 +425,7 @@ export default function AdminDashboardPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
+                        <span className="font-mono text-xs font-bold text-[var(--accent)] dark:text-[var(--accent)]">
                           {complaint.trackingId}
                         </span>
                         <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">

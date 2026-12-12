@@ -10,6 +10,7 @@ import AuthPage from './pages/AuthPage'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import ReportIssuePage from './pages/ReportIssuePage'
+import StudentDashboardPage from './pages/StudentDashboardPage'
 
 function App() {
   const [isTrackModalOpen, setIsTrackModalOpen] = useState(false)
@@ -33,6 +34,14 @@ function App() {
             />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/register" element={<AuthPage mode="register" />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute studentOnly>
+                  <StudentDashboardPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/report"
               element={

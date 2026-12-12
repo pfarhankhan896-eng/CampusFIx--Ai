@@ -244,7 +244,7 @@ export default function ReportIssuePage() {
               <div>
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)]"
                 >
                   ← Back to Home
                 </Link>
@@ -257,7 +257,7 @@ export default function ReportIssuePage() {
                 </p>
               </div>
 
-              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
                 Cloud Firestore + Local Backup
               </span>
             </div>
@@ -280,7 +280,7 @@ export default function ReportIssuePage() {
                       className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       Student Name{' '}
-                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                      <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                         *
                       </span>
                     </label>
@@ -345,7 +345,7 @@ export default function ReportIssuePage() {
                       className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       Campus Building{' '}
-                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                      <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                         *
                       </span>
                     </label>
@@ -378,7 +378,7 @@ export default function ReportIssuePage() {
                       className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       Exact Location / Room{' '}
-                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                      <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                         *
                       </span>
                     </label>
@@ -405,7 +405,7 @@ export default function ReportIssuePage() {
                 <div className="mt-4">
                   <span className="block text-xs font-semibold text-[var(--text-secondary)]">
                     Issue Category{' '}
-                    <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                    <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                       *
                     </span>
                   </span>
@@ -420,7 +420,7 @@ export default function ReportIssuePage() {
                           aria-pressed={active}
                           className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                             active
-                              ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)] dark:text-[#9AC2E4]'
+                              ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)] dark:text-[var(--accent)]'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-input)] hover:bg-[var(--bg-subtle)]'
                           }`}
                         >
@@ -450,7 +450,7 @@ export default function ReportIssuePage() {
                       className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       Complaint Title{' '}
-                      <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                      <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                         *
                       </span>
                     </label>
@@ -479,7 +479,7 @@ export default function ReportIssuePage() {
                         className="block text-xs font-semibold text-[var(--text-secondary)]"
                       >
                         Detailed Description{' '}
-                        <span className="text-[var(--accent)] dark:text-[#9AC2E4]">
+                        <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                           *
                         </span>
                       </label>
@@ -519,7 +519,7 @@ export default function ReportIssuePage() {
                         htmlFor="issuePhoto"
                         className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-input)] bg-[var(--bg-subtle)] px-6 py-6 text-center transition hover:border-[var(--accent)] hover:bg-[var(--accent-tint)]/50"
                       >
-                        <span className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+                        <span className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
                           + Select Photo
                         </span>
                         <span className="mt-2 text-xs text-[var(--text-muted)]">
@@ -647,7 +647,7 @@ export default function ReportIssuePage() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
+                      <span className="font-mono text-xs font-bold text-[var(--accent)] dark:text-[var(--accent)]">
                         {item.trackingId}
                       </span>
                       <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">

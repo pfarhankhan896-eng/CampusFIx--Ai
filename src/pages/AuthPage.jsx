@@ -116,7 +116,7 @@ export default function AuthPage({ mode = 'login' }) {
         <div className="mb-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)]"
           >
             ← Back to Home
           </Link>
@@ -124,7 +124,7 @@ export default function AuthPage({ mode = 'login' }) {
 
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors duration-200 sm:p-7">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+            <span className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
               Student Portal Access
             </span>
             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
@@ -177,7 +177,7 @@ export default function AuthPage({ mode = 'login' }) {
                   className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
                   Full Name{' '}
-                  <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                  <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                     *
                   </span>
                 </label>
@@ -207,7 +207,7 @@ export default function AuthPage({ mode = 'login' }) {
                 className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Email Address{' '}
-                <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                   *
                 </span>
               </label>
@@ -235,14 +235,14 @@ export default function AuthPage({ mode = 'login' }) {
                   className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
                   Password{' '}
-                  <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                  <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                     *
                   </span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="cursor-pointer text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+                  className="cursor-pointer text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent)] dark:hover:text-[var(--accent)]"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -271,7 +271,7 @@ export default function AuthPage({ mode = 'login' }) {
                   className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
                   Confirm Password{' '}
-                  <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                  <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                     *
                   </span>
                 </label>

@@ -57,7 +57,7 @@ export default function CampusMapTelemetry() {
             Report Issue → Gemini AI Analysis → Maintenance Resolution
           </span>
         </div>
-        <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+        <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
           End-to-End Workflow
         </span>
       </div>
@@ -106,7 +106,7 @@ export default function CampusMapTelemetry() {
       {/* Selected Stage Details */}
       <div className="mt-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 transition-colors duration-200">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#9AC2E4]">
+          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
             Stage {activeStage.step} • {activeStage.title}
           </span>
           <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">

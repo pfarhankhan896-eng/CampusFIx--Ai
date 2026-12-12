@@ -65,38 +65,54 @@ export default function Navbar() {
           <div className="flex flex-col">
             <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
               CampusFix{' '}
-              <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+              <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                 AI
               </span>
             </span>
-            <span className="text-[11px] text-[var(--text-muted)]">
+            <span className="hidden text-[11px] text-[var(--text-muted)] sm:block">
               Campus Maintenance Portal
             </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-[var(--text-secondary)] md:flex">
+        <nav className="hidden items-center gap-3 text-xs font-medium text-[var(--text-secondary)] md:flex lg:gap-4 lg:text-sm">
           <a
             href="/#how-it-works"
-            className="transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+            className="transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)]"
           >
             How It Works
           </a>
           <a
             href="/#features"
-            className="transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+            className="transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)]"
           >
             Features
           </a>
           <a
             href="/#ai-workflow"
-            className="transition hover:text-[var(--accent)] dark:hover:text-[#9AC2E4]"
+            className="transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)]"
           >
             AI Triage
           </a>
+          {!loading && user && !adminLoading && !isAdmin && (
+            <>
+              <Link
+                to="/dashboard"
+                className="hidden transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)] lg:inline-flex"
+              >
+                Dashboard
+              </Link>
+              <Link
+                to="/dashboard#my-complaints"
+                className="hidden transition hover:text-[var(--accent)] dark:hover:text-[var(--accent)] lg:inline-flex"
+              >
+                My Complaints
+              </Link>
+            </>
+          )}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
           {/* Light / Dark Mode Toggle */}
           <button
             type="button"
@@ -118,7 +134,7 @@ export default function Navbar() {
             <span
               className={`rounded-md p-1 transition-colors duration-200 ${
                 isDark
-                  ? 'bg-[var(--bg-card)] text-[#9AC2E4]'
+                  ? 'bg-[var(--bg-card)] text-[var(--accent)]'
                   : 'text-[var(--text-muted)]'
               }`}
             >
@@ -137,10 +153,26 @@ export default function Navbar() {
                   {user.displayName || user.email}
                 </span>
               </span>
+              {!adminLoading && !isAdmin && (
+                <>
+                  <Link
+                    to="/dashboard"
+                    className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)] lg:hidden"
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    to="/dashboard#my-complaints"
+                    className="rounded-lg border border-[var(--border-input)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-subtle)] lg:hidden"
+                  >
+                    My Complaints
+                  </Link>
+                </>
+              )}
               {!adminLoading && isAdmin && (
                 <Link
                   to="/admin"
-                  className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3.5 py-2 text-xs font-medium text-[var(--accent)] transition-colors duration-200 hover:opacity-90 dark:text-[#9AC2E4]"
+                  className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3.5 py-2 text-xs font-medium text-[var(--accent)] transition-colors duration-200 hover:opacity-90 dark:text-[var(--accent)]"
                 >
                   Admin
                 </Link>

@@ -99,7 +99,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-input)] bg-[var(--bg-card)] p-6 transition-colors duration-200"
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
             {user
               ? 'Cloud Firestore & Local Lookup'
               : 'Local Browser Lookup (Sign in for Cloud)'}
@@ -157,7 +157,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
           <div className="mt-4 rounded-lg border border-[var(--accent-border)] bg-[var(--bg-subtle)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
+                <span className="font-mono text-sm font-bold text-[var(--accent)] dark:text-[var(--accent)]">
                   {selectedComplaint.trackingId}
                 </span>
                 <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
@@ -214,7 +214,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
             <Link
               to="/report"
               onClick={onClose}
-              className="text-xs font-semibold text-[var(--accent)] hover:underline dark:text-[#9AC2E4]"
+              className="text-xs font-semibold text-[var(--accent)] hover:underline dark:text-[var(--accent)]"
             >
               + New Report
             </Link>
@@ -235,7 +235,7 @@ export default function TrackComplaintModal({ isOpen, onClose }) {
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                      <span className="mr-1.5 font-mono font-semibold text-[var(--accent)] dark:text-[#9AC2E4]">
+                      <span className="mr-1.5 font-mono font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
                         {item.trackingId}
                       </span>
                       {item.title}

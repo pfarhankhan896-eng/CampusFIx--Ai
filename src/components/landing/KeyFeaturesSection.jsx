@@ -45,7 +45,7 @@ export default function KeyFeaturesSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+          <p className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
             Key Features
           </p>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -64,7 +64,7 @@ export default function KeyFeaturesSection() {
               key={feature.title}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 transition-colors duration-200 hover:border-[var(--accent)]/50"
             >
-              <span className="inline-block rounded-md border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+              <span className="inline-block rounded-md border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
                 {feature.tag}
               </span>
               <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">

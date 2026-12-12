@@ -4,7 +4,7 @@ export default function NotFoundPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-20 text-center">
       <div className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 transition-colors duration-200 sm:p-10">
-        <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+        <p className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
           404 Error
         </p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">

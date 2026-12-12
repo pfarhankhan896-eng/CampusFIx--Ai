@@ -3,6 +3,7 @@ import {
   collection,
   doc,
   getDocs,
+  onSnapshot,
   query,
   serverTimestamp,
   updateDoc,
@@ -63,6 +64,15 @@ function mapFirestoreComplaint(docSnapshot) {
     storageMode: 'firestore',
     createdAt: data.createdAt || null,
     updatedAt: data.updatedAt || null,
+    adminRemarks:
+      typeof data.adminRemarks === 'string' ? data.adminRemarks : null,
+    resolutionRemarks:
+      typeof data.resolutionRemarks === 'string'
+        ? data.resolutionRemarks
+        : null,
+    activityHistory: Array.isArray(data.activityHistory)
+      ? data.activityHistory
+      : null,
   }
 }
 
@@ -151,6 +161,37 @@ export async function listStudentFirestoreComplaints(uid) {
 
   return items.sort(
     (a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt)
+  )
+}
+
+/**
+ * Subscribe to complaints owned by a single authenticated student UID.
+ * The UID filter is also required by the Firestore ownership rules.
+ */
+export function subscribeStudentFirestoreComplaints(uid, onComplaints, onError) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase Firestore is not configured.')
+  }
+  if (!uid) {
+    throw new Error('Authenticated user UID is required to read complaints.')
+  }
+
+  const q = query(
+    collection(db, COMPLAINTS_COLLECTION),
+    where('uid', '==', uid)
+  )
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map(mapFirestoreComplaint)
+      items.sort(
+        (a, b) =>
+          getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt)
+      )
+      onComplaints(items)
+    },
+    onError
   )
 }
 

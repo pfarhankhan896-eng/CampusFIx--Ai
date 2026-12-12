@@ -34,7 +34,7 @@ export default function AiAnalysisPanel({
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#9AC2E4]">
+          <span className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
             AI Triage Analysis
           </span>
           <div className="flex flex-wrap items-center gap-1.5">

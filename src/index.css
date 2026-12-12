@@ -1,44 +1,68 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-amber-700: #D97706;
+  --color-amber-800: #D97706;
+  --color-emerald-600: #16A34A;
+  --color-emerald-700: #16A34A;
+  --color-emerald-800: #16A34A;
+  --color-rose-600: #DC2626;
+  --color-rose-700: #DC2626;
+  --color-rose-800: #DC2626;
+}
+
 :root {
-  --bg-app: #f3f5f7;
-  --bg-card: #ffffff;
-  --bg-subtle: #f8fafc;
-  --border-subtle: #dce2e8;
-  --border-divider: #e2e8f0;
-  --border-input: #cbd5e1;
-  --text-primary: #16202a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent: #315f85;
-  --accent-hover: #274d6d;
-  --accent-tint: #edf3f7;
-  --accent-border: #c9d8e6;
-  --map-road: #dde7f0;
+  --bg-app: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --border-divider: #E2E8F0;
+  --border-input: #E2E8F0;
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-muted: #64748B;
+  --accent: #115E59;
+  --accent-secondary: #0D9488;
+  --accent-hover: #0D9488;
+  --accent-tint: #F0FDFA;
+  --accent-border: #99F6E4;
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+  --map-road: #DCE7E6;
+  --shadow-card: 0 1px 3px rgb(15 23 42 / 5%);
 }
 
 html.dark {
-  --bg-app: #121821;
-  --bg-card: #1a222e;
-  --bg-subtle: #212b39;
-  --border-subtle: #2d394a;
-  --border-divider: #293545;
-  --border-input: #39475a;
-  --text-primary: #e6edf5;
-  --text-secondary: #b4c0ce;
-  --text-muted: #8c9ab0;
-  --accent: #4e82ad;
-  --accent-hover: #5d92bd;
-  --accent-tint: #1e2e3e;
-  --accent-border: #36536e;
-  --map-road: #2c3f54;
+  --bg-app: #0F172A;
+  --bg-card: #1E293B;
+  --bg-subtle: #263449;
+  --border-subtle: #334155;
+  --border-divider: #334155;
+  --border-input: #475569;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --accent: #2DD4BF;
+  --accent-secondary: #14B8A6;
+  --accent-hover: #14B8A6;
+  --accent-tint: #153B3A;
+  --accent-border: #266A66;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --error: #F87171;
+  --map-road: #334155;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 18%);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    font-family:
+      Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
   }
 
   html.dark {
@@ -48,9 +72,17 @@ html.dark {
   body {
     background-color: var(--bg-app);
     color: var(--text-primary);
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
-    @apply antialiased selection:bg-[#DCE7F0] selection:text-[#16202A] dark:selection:bg-[#2E4C68] dark:selection:text-[#E6EDF5];
+    @apply antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent-tint);
+    color: var(--text-primary);
+  }
+}
+
+@layer components {
+  :where(.rounded-xl.border) {
+    box-shadow: var(--shadow-card);
   }
 }

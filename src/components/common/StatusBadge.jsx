@@ -1,9 +1,15 @@
 const STATUS_STYLES = {
   open: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200',
+  pending:
+    'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200',
+  verified:
+    'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200',
   in_progress:
-    'border-[var(--accent-border)] bg-[var(--accent-tint)] text-[var(--accent)] dark:text-[#9AC2E4]',
+    'border-[var(--accent-border)] bg-[var(--accent-tint)] text-[var(--accent)] dark:text-[var(--accent)]',
   resolved:
     'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200',
+  rejected:
+    'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200',
   critical:
     'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200',
   neutral:
@@ -12,8 +18,11 @@ const STATUS_STYLES = {
 
 const DEFAULT_LABELS = {
   open: 'Open',
+  pending: 'Pending',
+  verified: 'Verified',
   in_progress: 'In Progress',
   resolved: 'Resolved',
+  rejected: 'Rejected',
   critical: 'Critical',
   neutral: 'Pending',
 }

@@ -28,7 +28,7 @@ export default function AiWorkflowSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+            <p className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
               AI Intelligence Workflow
             </p>
             <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -50,7 +50,7 @@ export default function AiWorkflowSection() {
                 </p>
               </div>
               <div>
-                <p className="text-lg font-bold text-[var(--accent)] dark:text-[#8BB8DE]">
+                <p className="text-lg font-bold text-[var(--accent)] dark:text-[var(--accent)]">
                   Server-Only
                 </p>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
@@ -65,7 +65,7 @@ export default function AiWorkflowSection() {
               <span className="text-xs font-semibold text-[var(--text-secondary)]">
                 Report Issue → Gemini AI Analysis → Maintenance Resolution
               </span>
-              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
                 Serverless Pipeline
               </span>
             </div>
@@ -75,7 +75,7 @@ export default function AiWorkflowSection() {
                 key={stage.step}
                 className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 transition-colors duration-200"
               >
-                <span className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+                <span className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
                   {stage.step} — {stage.label}
                 </span>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">

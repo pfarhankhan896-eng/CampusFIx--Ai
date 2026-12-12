@@ -73,7 +73,7 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
           <span className="block text-xs font-medium text-[var(--text-secondary)]">
             Unique Tracking ID
           </span>
-          <p className="mt-1 font-mono text-2xl font-bold tracking-wide text-[var(--accent)] dark:text-[#9AC2E4]">
+          <p className="mt-1 font-mono text-2xl font-bold tracking-wide text-[var(--accent)] dark:text-[var(--accent)]">
             {complaint.trackingId}
           </p>
         </div>

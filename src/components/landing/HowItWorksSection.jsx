@@ -34,7 +34,7 @@ export default function HowItWorksSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+            <p className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
               How It Works
             </p>
             <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -55,7 +55,7 @@ export default function HowItWorksSection() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-tint)] text-xs font-bold text-[var(--accent)] dark:text-[#9AC2E4]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-tint)] text-xs font-bold text-[var(--accent)] dark:text-[var(--accent)]">
                     {step.number}
                   </span>
                   <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">

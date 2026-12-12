@@ -17,13 +17,13 @@ export default function HomePage({ onActionClick }) {
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Column */}
             <div className="lg:col-span-5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[#9AC2E4]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
                 Campus Maintenance Management
               </span>
 
               <h1 className="mt-4 text-3xl leading-tight font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[42px]">
                 Your campus.{' '}
-                <span className="text-[var(--accent)] dark:text-[#8BB8DE]">
+                <span className="text-[var(--accent)] dark:text-[var(--accent)]">
                   We keep it running.
                 </span>
               </h1>
@@ -71,7 +71,7 @@ export default function HomePage({ onActionClick }) {
                   <span className="block text-xs text-[var(--text-muted)]">
                     Access
                   </span>
-                  <span className="mt-0.5 block text-sm font-semibold text-[var(--accent)] dark:text-[#8BB8DE]">
+                  <span className="mt-0.5 block text-sm font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
                     Student & Admin
                   </span>
                 </div>
