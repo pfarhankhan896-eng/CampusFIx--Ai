@@ -6,7 +6,7 @@ rules_version = '2';
 //
 // Collection: complaints
 // Document ID: Auto-generated Firestore document ID ({complaintId})
-// Fields (16 required on create + 3 optional validated AI fields; admin updates limited to status + updatedAt; deletes forbidden):
+// Complaint document fields:
 //   - trackingId: string (required, 5..40 chars) - Public-facing tracking code (immutable)
 //   - uid: string (required, 1..128 chars, must equal request.auth.uid) - Owner UID (immutable)
 //   - studentEmail: string (required, 0..200 chars) - Submitter email (immutable)
@@ -20,9 +20,9 @@ rules_version = '2';
 //   - hasPhotoAttachment: bool (required) - Whether a photo was attached (immutable)
 //   - photoName: string | null (required, null or <= 255 chars) - Attachment filename (immutable)
 //   - photoUrl: string | null (required, null or <= 1000 chars) - Attachment URL (immutable)
-//   - status: string (required, must equal 'open' on create; ['open', 'in_progress', 'resolved'] on admin update) - Workflow status
-//   - createdAt: timestamp (required, must equal request.time on create, immutable) - Server creation time
-//   - updatedAt: timestamp (required, must equal request.time on create and admin update) - Server update time
+//   - status: string (required; 'open', 'in_progress', or 'resolved') - Workflow status
+//   - createdAt: timestamp (required, server-generated on submission, immutable)
+//   - updatedAt: timestamp (required, server-generated on submission/status update)
 //   - priority: string (optional on create, ['Low', 'Medium', 'High'], immutable) - AI-assigned priority level
 //   - aiAnalysis: map (optional on create, strict 5-key Gemini analysis object, immutable):
 //       - category: string (enum of 7 complaint categories)
@@ -31,6 +31,10 @@ rules_version = '2';
 //       - suggestedAction: string (5..400 chars)
 //       - summary: string (5..400 chars)
 //   - aiAnalysisStatus: string (optional on create, ['completed', 'unavailable'], immutable) - AI triage outcome
+//
+// Subcollection: complaints/{complaintId}/statusHistory/{eventId}
+//   - fromStatus, toStatus, changedAt, changedByUid; resolutionRemarks is optional.
+//   - Written only by the trusted Vercel API; readable by the complaint owner and admins.
 //
 // Collection: admins
 // Document ID: Firebase Auth UID ({adminUid})
@@ -54,12 +58,24 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Verify that the authenticated user is an authorized admin via either a
-    // Firebase Auth custom claim or a server-provisioned /admins/{uid} document.
+    function hasActiveAdminClaim() {
+      let adminPath = /databases/$(database)/documents/admins/$(request.auth.uid);
+      return 'admin' in request.auth.token &&
+        request.auth.token.admin == true &&
+        (!exists(adminPath) || get(adminPath).data.get('active', true) != false);
+    }
+
+    function hasActiveAdminDocument() {
+      let adminPath = /databases/$(database)/documents/admins/$(request.auth.uid);
+      return exists(adminPath) &&
+        get(adminPath).data.get('active', true) != false;
+    }
+
+    // Verify an active admin via a custom claim or server-provisioned document.
     function isAdmin() {
       return isAuthenticated() &&
-        (('admin' in request.auth.token && request.auth.token.admin == true) ||
-          exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+        request.auth.token.get('active', true) != false &&
+        (hasActiveAdminClaim() || hasActiveAdminDocument());
     }
 
     // Verify that the authenticated user owns the existing document via its uid field
@@ -67,138 +83,11 @@ service cloud.firestore {
       return isAuthenticated() && resource.data.uid == request.auth.uid;
     }
 
-    // Validate that a value is a string within [minLen, maxLen] characters
-    function validStringLength(value, minLen, maxLen) {
-      return value is string &&
-        value.size() >= minLen &&
-        value.size() <= maxLen;
-    }
-
-    // Validate that a value is either null or a string up to maxLen characters
-    function isNullableString(value, maxLen) {
-      return value == null ||
-        (value is string && value.size() <= maxLen);
-    }
-
-    // Validate that a timestamp was populated by the server (serverTimestamp())
-    function isServerTimestamp(value) {
-      return value is timestamp && value == request.time;
-    }
-
-    // =========================================================================
-    // Domain Validators
-    // =========================================================================
-
-    // Strict schema, enum, and size validation for the optional Gemini AI analysis map.
-    function isValidAiAnalysisMap(ai) {
-      let aiFields = [
-        'category',
-        'priority',
-        'department',
-        'suggestedAction',
-        'summary'
-      ];
-
-      return ai is map &&
-        ai.keys().hasOnly(aiFields) &&
-        ai.keys().hasAll(aiFields) &&
-        ai.category is string &&
-        ai.category in [
-          'Electrical',
-          'Plumbing',
-          'IT & Wi-Fi',
-          'Classroom & Furniture',
-          'Cleanliness & Sanitation',
-          'Safety & Security',
-          'Other'
-        ] &&
-        ai.priority is string &&
-        ai.priority in ['Low', 'Medium', 'High'] &&
-        validStringLength(ai.department, 2, 120) &&
-        validStringLength(ai.suggestedAction, 5, 400) &&
-        validStringLength(ai.summary, 5, 400);
-    }
-
-    // Strict schema, type, ownership, and size validation for new complaints.
-    // Using an explicit allowlist prevents arbitrary fields or role/admin flags.
-    function isValidComplaint(data) {
-      let requiredFields = [
-        'trackingId',
-        'uid',
-        'studentEmail',
-        'studentName',
-        'contactInfo',
-        'title',
-        'description',
-        'building',
-        'locationDetails',
-        'category',
-        'hasPhotoAttachment',
-        'photoName',
-        'photoUrl',
-        'status',
-        'createdAt',
-        'updatedAt'
-      ];
-
-      let allowedFields = [
-        'trackingId',
-        'uid',
-        'studentEmail',
-        'studentName',
-        'contactInfo',
-        'title',
-        'description',
-        'building',
-        'locationDetails',
-        'category',
-        'hasPhotoAttachment',
-        'photoName',
-        'photoUrl',
-        'status',
-        'createdAt',
-        'updatedAt',
-        'priority',
-        'aiAnalysis',
-        'aiAnalysisStatus'
-      ];
-
-      return data.keys().hasOnly(allowedFields) &&
-        data.keys().hasAll(requiredFields) &&
-        validStringLength(data.trackingId, 5, 40) &&
-        validStringLength(data.uid, 1, 128) &&
-        data.uid == request.auth.uid &&
-        validStringLength(data.studentEmail, 0, 200) &&
-        validStringLength(data.studentName, 2, 120) &&
-        validStringLength(data.contactInfo, 0, 120) &&
-        validStringLength(data.title, 5, 200) &&
-        validStringLength(data.description, 15, 3000) &&
-        validStringLength(data.building, 1, 120) &&
-        validStringLength(data.locationDetails, 3, 200) &&
-        validStringLength(data.category, 1, 80) &&
-        data.hasPhotoAttachment is bool &&
-        isNullableString(data.photoName, 255) &&
-        isNullableString(data.photoUrl, 1000) &&
-        data.status is string &&
-        data.status == 'open' &&
-        isServerTimestamp(data.createdAt) &&
-        isServerTimestamp(data.updatedAt) &&
-        (!('priority' in data) || (data.priority is string && data.priority in ['Low', 'Medium', 'High'])) &&
-        (!('aiAnalysisStatus' in data) || (data.aiAnalysisStatus is string && data.aiAnalysisStatus in ['completed', 'unavailable'])) &&
-        (!('aiAnalysis' in data) || (isValidAiAnalysisMap(data.aiAnalysis) && 'priority' in data && data.priority == data.aiAnalysis.priority)) &&
-        (!('aiAnalysisStatus' in data && data.aiAnalysisStatus == 'completed') || ('aiAnalysis' in data && 'priority' in data && data.priority == data.aiAnalysis.priority)) &&
-        (!('aiAnalysisStatus' in data && data.aiAnalysisStatus == 'unavailable') || (!('aiAnalysis' in data) && !('priority' in data)));
-    }
-
-    // Strict validation for admin complaint status updates.
-    // Only `status` and `updatedAt` may change; all other fields remain immutable.
-    function isValidAdminStatusUpdate() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
-        'status' in request.resource.data &&
-        'updatedAt' in request.resource.data &&
-        request.resource.data.status is string &&
-        request.resource.data.status in ['open', 'in_progress', 'resolved'] &&
-        isServerTimestamp(request.resource.data.updatedAt);
+    function isComplaintOwner(complaintId) {
+      let complaintPath = /databases/$(database)/documents/complaints/$(complaintId);
+      return isAuthenticated() &&
+        exists(complaintPath) &&
+        get(complaintPath).data.uid == request.auth.uid;
     }
 
     // =========================================================================
@@ -211,14 +100,15 @@ service cloud.firestore {
       // Admins may read all complaint documents across campus.
       allow read: if isDocOwner() || isAdmin();
 
-      // Complaint creation must use the trusted Vercel API.
-      allow create: if false;
-
-      // Only authorized admins may update complaints, and only `status` + `updatedAt`.
-      allow update: if isAdmin() && isValidAdminStatusUpdate();
-
-      // No client (student or admin) may delete submitted complaints.
+      // Complaint creation and updates must use the trusted Vercel API.
+      allow create, update: if false;
       allow delete: if false;
+    }
+
+    // Status changes are written atomically by the trusted Vercel API.
+    match /complaints/{complaintId}/statusHistory/{eventId} {
+      allow get, list: if isComplaintOwner(complaintId) || isAdmin();
+      allow create, update, delete: if false;
     }
 
     // Admin allowlist: manually provisioned in Firebase Console or via Admin SDK.

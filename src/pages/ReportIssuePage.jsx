@@ -279,7 +279,7 @@ export default function ReportIssuePage() {
           building: form.building,
           locationDetails: form.locationDetails,
           category: form.category,
-        })
+        }, { currentUser: user })
         hasAiResultRef.current = true
       }
 

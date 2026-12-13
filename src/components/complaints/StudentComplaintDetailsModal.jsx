@@ -1,5 +1,9 @@
-import { useEffect } from 'react'
-import { formatDate } from '../../utilities/formatDate'
+import { useEffect, useState } from 'react'
+import {
+  getFirestoreErrorMessage,
+  subscribeComplaintStatusHistory,
+} from '../../services/firestoreComplaintService'
+import { formatDate, formatDateTime } from '../../utilities/formatDate'
 import { getStudentStatusLabel } from '../../utilities/studentDashboard'
 import StatusBadge from '../common/StatusBadge'
 
@@ -44,6 +48,13 @@ function DetailField({ label, children }) {
 }
 
 export default function StudentComplaintDetailsModal({ complaint, onClose }) {
+  const [historyState, setHistoryState] = useState({
+    complaintId: null,
+    events: [],
+    loading: false,
+    error: '',
+  })
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose()
@@ -52,6 +63,73 @@ export default function StudentComplaintDetailsModal({ complaint, onClose }) {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
+
+  useEffect(() => {
+    let active = true
+    let unsubscribe
+
+    if (!complaint.firestoreId) return undefined
+
+    Promise.resolve().then(() => {
+      if (!active) return
+
+      setHistoryState((current) =>
+        current.complaintId === complaint.firestoreId
+          ? { ...current, loading: true, error: '' }
+          : {
+              complaintId: complaint.firestoreId,
+              events: [],
+              loading: true,
+              error: '',
+            }
+      )
+
+      try {
+        unsubscribe = subscribeComplaintStatusHistory(
+          complaint.firestoreId,
+          (events) => {
+            if (!active) return
+            setHistoryState({
+              complaintId: complaint.firestoreId,
+              events,
+              loading: false,
+              error: '',
+            })
+          },
+          (error) => {
+            if (!active) return
+            setHistoryState({
+              complaintId: complaint.firestoreId,
+              events: [],
+              loading: false,
+              error: getFirestoreErrorMessage(error),
+            })
+          }
+        )
+      } catch (error) {
+        setHistoryState({
+          complaintId: complaint.firestoreId,
+          events: [],
+          loading: false,
+          error: getFirestoreErrorMessage(error),
+        })
+      }
+    })
+
+    return () => {
+      active = false
+      unsubscribe?.()
+    }
+  }, [complaint.firestoreId])
+
+  const hasCurrentHistory =
+    Boolean(complaint.firestoreId) &&
+    historyState.complaintId === complaint.firestoreId
+  const statusHistory = hasCurrentHistory ? historyState.events : []
+  const historyLoading =
+    Boolean(complaint.firestoreId) &&
+    (!hasCurrentHistory || historyState.loading)
+  const historyError = hasCurrentHistory ? historyState.error : ''
 
   const activityEntries = getActivityEntries(complaint.activityHistory)
   const adminRemarks =
@@ -143,6 +221,55 @@ export default function StudentComplaintDetailsModal({ complaint, onClose }) {
             <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
               {resolutionRemarks || 'Not available in this complaint record.'}
             </p>
+          </section>
+
+          <section>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              Status history
+            </h3>
+            {historyLoading ? (
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                Loading status history…
+              </p>
+            ) : historyError ? (
+              <p
+                role="alert"
+                className="mt-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+              >
+                {historyError}
+              </p>
+            ) : statusHistory.length > 0 ? (
+              <ol className="mt-2 space-y-3 border-l border-[var(--border-subtle)] pl-4">
+                {statusHistory.map((event) => (
+                  <li
+                    key={event.id}
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3"
+                  >
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                      {getStudentStatusLabel(event.fromStatus)}{' '}
+                      <span aria-hidden="true">→</span>{' '}
+                      {getStudentStatusLabel(event.toStatus)}
+                    </p>
+                    <time className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                      {formatDateTime(event.changedAt)}
+                    </time>
+                    {event.resolutionRemarks && (
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {event.resolutionRemarks}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            ) : complaint.firestoreId ? (
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                No status changes have been recorded for this complaint.
+              </p>
+            ) : (
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                Status history is available only for Firestore complaints.
+              </p>
+            )}
           </section>
 
           <section>

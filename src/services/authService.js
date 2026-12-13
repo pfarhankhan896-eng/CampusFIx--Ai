@@ -90,10 +90,8 @@ export async function logoutStudent() {
 }
 
 /**
- * Verify admin authorization via trusted Firebase signals only:
- * 1) Firebase Auth custom claim (`admin === true`), OR
- * 2) Presence of a manually provisioned `admins/{uid}` document in Firestore
- *    (students cannot write to `/admins` under firestore.rules).
+ * Verify admin authorization via trusted Firebase signals only. An inactive
+ * token claim or admin record always overrides either authorization source.
  * Fails closed (`false`) if unauthenticated or if the check errors.
  */
 export async function checkIsAdmin(user) {
@@ -101,22 +99,22 @@ export async function checkIsAdmin(user) {
     return false
   }
 
+  let claims = {}
   try {
     const tokenResult = await user.getIdTokenResult()
-    if (tokenResult?.claims?.admin === true) {
-      return true
-    }
+    claims = tokenResult?.claims || {}
   } catch {
-    // Fall through to Firestore allowlist check
+    // Continue to the Firestore allowlist check.
   }
 
-  if (!db) return false
+  if (claims.active === false) return false
+  if (!db) return claims.admin === true
 
   try {
     const adminDoc = await getDoc(doc(db, 'admins', user.uid))
-    if (!adminDoc.exists()) return false
-    const data = adminDoc.data()
-    return data?.active !== false
+    const adminRecord = adminDoc.exists() ? adminDoc.data() : null
+    if (adminRecord?.active === false) return false
+    return claims.admin === true || adminRecord !== null
   } catch {
     return false
   }

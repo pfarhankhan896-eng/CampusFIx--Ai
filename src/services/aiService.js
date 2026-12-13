@@ -1,4 +1,4 @@
-import { COMPLAINT_CATEGORIES } from '../utilities/constants'
+import { COMPLAINT_CATEGORIES } from '../utilities/constants.js'
 
 /**
  * AI service client for CampusFix AI.
@@ -49,18 +49,53 @@ export async function analyzeComplaint({
   building,
   locationDetails,
   category,
-}) {
+}, {
+  currentUser = null,
+  fetchImpl = globalThis.fetch,
+  timerApi = globalThis,
+} = {}) {
   const location = [building, locationDetails].filter(Boolean).join(' — ')
+
+  if (!currentUser || typeof currentUser.getIdToken !== 'function') {
+    return {
+      available: false,
+      analysis: null,
+      error: 'Sign in to request AI analysis. You can still submit your complaint.',
+    }
+  }
+
+  let idToken
+  try {
+    idToken = await currentUser.getIdToken()
+  } catch {
+    return {
+      available: false,
+      analysis: null,
+      error: 'Could not verify your session for AI analysis.',
+    }
+  }
+
+  if (!idToken) {
+    return {
+      available: false,
+      analysis: null,
+      error: 'Could not verify your session for AI analysis.',
+    }
+  }
+
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(
+  const timeoutId = timerApi.setTimeout(
     () => controller.abort(),
     CLIENT_TIMEOUT_MS
   )
 
   try {
-    const response = await fetch('/api/analyze-complaint', {
+    const response = await fetchImpl('/api/analyze-complaint', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        'Content-Type': 'application/json',
+      },
       signal: controller.signal,
       body: JSON.stringify({
         title,
@@ -115,6 +150,6 @@ export async function analyzeComplaint({
           : 'Unable to reach the AI analysis service.',
     }
   } finally {
-    window.clearTimeout(timeoutId)
+    timerApi.clearTimeout(timeoutId)
   }
 }
