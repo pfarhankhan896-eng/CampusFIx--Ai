@@ -11,6 +11,13 @@ import {
   createComplaint,
   loadComplaintsWithStatus,
 } from '../services/complaintService'
+import { createIdempotencyKey } from '../services/complaintSubmissionClient'
+import {
+  clearPendingComplaintSubmission,
+  readPendingComplaintSubmission,
+  savePendingComplaintSubmission,
+} from '../services/complaintSubmissionStorage'
+import { isFirebaseConfigured } from '../services/firebase'
 import {
   CAMPUS_BUILDINGS,
   COMPLAINT_CATEGORIES,
@@ -77,23 +84,58 @@ function validateComplaintForm(values) {
 
 export default function ReportIssuePage() {
   const { user } = useAuth()
-  const [form, setForm] = useState(() => ({
-    ...INITIAL_FORM,
-    studentName: user?.displayName || '',
-    contactInfo: user?.email || '',
-  }))
+  const [pendingState] = useState(() => {
+    if (!isFirebaseConfigured || !user?.uid) {
+      return { attempt: null, error: '' }
+    }
+    try {
+      return {
+        attempt: readPendingComplaintSubmission(user.uid),
+        error: '',
+      }
+    } catch (error) {
+      return {
+        attempt: null,
+        error: error?.message || 'Unable to recover the pending complaint.',
+      }
+    }
+  })
+  const initialAttempt = pendingState.attempt
+  const [form, setForm] = useState(() =>
+    initialAttempt?.complaintData
+      ? { ...initialAttempt.complaintData }
+      : {
+          ...INITIAL_FORM,
+          studentName: user?.displayName || '',
+          contactInfo: user?.email || '',
+        }
+  )
   const [errors, setErrors] = useState({})
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('')
   const [photoError, setPhotoError] = useState('')
-  const [submitError, setSubmitError] = useState('')
+  const [submitError, setSubmitError] = useState(() =>
+    initialAttempt
+      ? 'A previous cloud submission is awaiting confirmation.'
+      : pendingState.error
+  )
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [retryPending, setRetryPending] = useState(Boolean(initialAttempt))
   const [submittedComplaint, setSubmittedComplaint] = useState(null)
   const [savedComplaints, setSavedComplaints] = useState([])
   const [cloudLoadError, setCloudLoadError] = useState('')
+  const [pendingStorageError, setPendingStorageError] = useState(
+    pendingState.error
+  )
+  const [pendingAttempt, setPendingAttempt] = useState(initialAttempt)
 
   const fileInputRef = useRef(null)
   const isSubmittingRef = useRef(false)
+  const pendingAttemptRef = useRef(initialAttempt)
+  const pendingUidRef = useRef(initialAttempt ? user?.uid : null)
+  const idempotencyKeyRef = useRef(initialAttempt?.idempotencyKey || null)
+  const aiResultRef = useRef(initialAttempt?.aiResult || null)
+  const hasAiResultRef = useRef(initialAttempt?.aiResult != null)
 
   // Hydrate student complaints from Firestore (+ preserved localStorage items)
   useEffect(() => {
@@ -174,31 +216,98 @@ export default function ReportIssuePage() {
     if (isSubmittingRef.current) return
     setSubmitError('')
 
+    if (pendingStorageError) {
+      setSubmitError(pendingStorageError)
+      return
+    }
+
     const validationErrors = validateComplaintForm(form)
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
       return
     }
 
+    const cloudSubmission = isFirebaseConfigured && Boolean(user?.uid)
+    if (
+      pendingAttemptRef.current &&
+      pendingUidRef.current !== user?.uid
+    ) {
+      setSubmitError(
+        'Sign in with the account used for the pending cloud submission before retrying it.'
+      )
+      setRetryPending(true)
+      return
+    }
+    if (pendingAttemptRef.current && !cloudSubmission) {
+      setSubmitError(
+        'Sign in with the account used for the pending cloud submission before retrying it.'
+      )
+      setRetryPending(true)
+      return
+    }
+
     isSubmittingRef.current = true
     setIsSubmitting(true)
     try {
-      const aiResult = await analyzeComplaint({
-        title: form.title,
-        description: form.description,
-        building: form.building,
-        locationDetails: form.locationDetails,
-        category: form.category,
-      })
+      if (cloudSubmission && !pendingAttemptRef.current) {
+        const attempt = {
+          idempotencyKey: createIdempotencyKey(),
+          complaintData: { ...form },
+          hasPhotoAttachment: Boolean(photoFile),
+          photoName: photoFile?.name || null,
+          aiResult: null,
+        }
+        pendingAttemptRef.current = savePendingComplaintSubmission(
+          user.uid,
+          attempt
+        )
+        pendingUidRef.current = user.uid
+        setPendingAttempt(pendingAttemptRef.current)
+        idempotencyKeyRef.current = attempt.idempotencyKey
+      }
+
+      if (!pendingAttemptRef.current && !idempotencyKeyRef.current) {
+        idempotencyKeyRef.current = cloudSubmission
+          ? createIdempotencyKey()
+          : null
+      }
+
+      if (!hasAiResultRef.current) {
+        aiResultRef.current = await analyzeComplaint({
+          title: form.title,
+          description: form.description,
+          building: form.building,
+          locationDetails: form.locationDetails,
+          category: form.category,
+        })
+        hasAiResultRef.current = true
+      }
+
+      if (cloudSubmission && pendingAttemptRef.current) {
+        const attempt = {
+          ...pendingAttemptRef.current,
+          aiResult: aiResultRef.current,
+        }
+        pendingAttemptRef.current = savePendingComplaintSubmission(
+          user.uid,
+          attempt
+        )
+        setPendingAttempt(pendingAttemptRef.current)
+      }
 
       const savedComplaint = await createComplaint(
         form,
         photoFile,
+        user,
+        aiResultRef.current,
         {
-          uid: user?.uid,
-          email: user?.email || '',
-        },
-        aiResult
+          idempotencyKey: idempotencyKeyRef.current,
+          hasPhotoAttachment:
+            pendingAttemptRef.current?.hasPhotoAttachment ||
+            Boolean(photoFile),
+          photoName:
+            photoFile?.name || pendingAttemptRef.current?.photoName || null,
+        }
       )
       const { complaints, cloudError } = await loadComplaintsWithStatus({
         uid: user?.uid,
@@ -206,11 +315,52 @@ export default function ReportIssuePage() {
       setSavedComplaints(complaints)
       setCloudLoadError(cloudError || '')
       setSubmittedComplaint(savedComplaint)
+      pendingAttemptRef.current = null
+      pendingUidRef.current = null
+      setPendingAttempt(null)
+      idempotencyKeyRef.current = null
+      aiResultRef.current = null
+      hasAiResultRef.current = false
+      setRetryPending(false)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (error) {
       setSubmitError(
         error?.message || 'Unable to submit your complaint. Please try again.'
       )
+      const { complaints, cloudError } = await loadComplaintsWithStatus({
+        uid: user?.uid,
+      })
+      setSavedComplaints(complaints)
+      setCloudLoadError(cloudError || '')
+
+      const pendingAttempt = pendingAttemptRef.current
+      const retainAttempt =
+        Boolean(pendingAttempt) &&
+        (error?.retryable || error?.status === 409 || error?.status == null)
+      if (retainAttempt) {
+        setRetryPending(true)
+      } else {
+        if (pendingAttempt && user?.uid) {
+          try {
+            clearPendingComplaintSubmission(
+              user.uid,
+              pendingAttempt.idempotencyKey
+            )
+            pendingAttemptRef.current = null
+            pendingUidRef.current = null
+            setPendingAttempt(null)
+            idempotencyKeyRef.current = null
+          } catch (storageError) {
+            setPendingStorageError(storageError.message)
+            setSubmitError(storageError.message)
+            setRetryPending(true)
+            return
+          }
+        }
+        aiResultRef.current = null
+        hasAiResultRef.current = false
+        setRetryPending(false)
+      }
     } finally {
       isSubmittingRef.current = false
       setIsSubmitting(false)
@@ -227,6 +377,13 @@ export default function ReportIssuePage() {
     handleRemovePhoto()
     setSubmitError('')
     setSubmittedComplaint(null)
+    setRetryPending(false)
+    pendingAttemptRef.current = null
+    pendingUidRef.current = null
+    setPendingAttempt(null)
+    idempotencyKeyRef.current = null
+    aiResultRef.current = null
+    hasAiResultRef.current = false
   }
 
   return (
@@ -258,7 +415,7 @@ export default function ReportIssuePage() {
               </div>
 
               <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3 py-1 text-xs font-medium text-[var(--accent)] dark:text-[var(--accent)]">
-                Cloud Firestore + Local Backup
+                Cloud submission • local-only records kept separate
               </span>
             </div>
 
@@ -268,8 +425,12 @@ export default function ReportIssuePage() {
               noValidate
               className="space-y-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors duration-200 sm:p-7"
             >
-              {/* Section 1: Reporter Details */}
-              <div>
+              <fieldset
+                disabled={retryPending || isSubmitting}
+                className="m-0 w-full min-w-0 border-0 p-0 space-y-6 disabled:opacity-80"
+              >
+                {/* Section 1: Reporter Details */}
+                <div>
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   1. Reporter Details
                 </h2>
@@ -300,6 +461,10 @@ export default function ReportIssuePage() {
                         {errors.studentName}
                       </p>
                     )}
+                    <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                      The server uses your Firebase profile name when available;
+                      otherwise, this entry is stored as self-reported.
+                    </p>
                   </div>
 
                   <div>
@@ -514,7 +679,16 @@ export default function ReportIssuePage() {
                       </span>
                     </span>
 
-                    {!photoPreviewUrl ? (
+                    {!photoPreviewUrl &&
+                    retryPending &&
+                    pendingAttempt?.hasPhotoAttachment ? (
+                      <div className="mt-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-xs text-[var(--text-secondary)]">
+                        Photo attached: {pendingAttempt.photoName}
+                        <span className="mt-1 block text-[var(--text-muted)]">
+                          The original attachment details will be reused on retry.
+                        </span>
+                      </div>
+                    ) : !photoPreviewUrl ? (
                       <label
                         htmlFor="issuePhoto"
                         className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-input)] bg-[var(--bg-subtle)] px-6 py-6 text-center transition hover:border-[var(--accent)] hover:bg-[var(--accent-tint)]/50"
@@ -572,18 +746,32 @@ export default function ReportIssuePage() {
                   </div>
                 </div>
               </div>
+              </fieldset>
 
               {submitError && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200">
+                <div
+                  role="alert"
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200"
+                >
                   {submitError}
+                  {retryPending && (
+                    <p className="mt-1 font-normal">
+                      A local-only backup is preserved in this browser; it has
+                      not been confirmed in Firebase. Retrying reuses the same
+                      request key to avoid creating a duplicate complaint.
+                    </p>
+                  )}
                 </div>
               )}
 
               {/* Footer / Submit */}
               <div className="flex flex-col-reverse items-stretch justify-between gap-4 border-t border-[var(--border-divider)] pt-5 sm:flex-row sm:items-center">
                 <p className="text-xs text-[var(--text-muted)]">
-                  AI triages urgency on submit • Saved to Cloud Firestore under
-                  your account
+                  {retryPending
+                    ? 'Local backup only • Cloud save not confirmed'
+                    : isFirebaseConfigured && user?.uid
+                      ? 'AI preview is unverified • Submission will be saved under your account'
+                      : 'AI preview is unverified • Stored only in this browser, not Firebase'}
                 </p>
 
                 <button
@@ -592,8 +780,12 @@ export default function ReportIssuePage() {
                   className="cursor-pointer rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting
-                    ? 'Analyzing & Submitting...'
-                    : 'Submit Complaint'}
+                    ? retryPending
+                      ? 'Retrying Submission...'
+                      : 'Analyzing & Submitting...'
+                    : retryPending
+                      ? 'Retry Cloud Submission'
+                      : 'Submit Complaint'}
                 </button>
               </div>
             </form>
@@ -651,7 +843,11 @@ export default function ReportIssuePage() {
                         {item.trackingId}
                       </span>
                       <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-                        {item.storageMode === 'firestore' ? 'Cloud' : 'Local'}
+                        {item.storageMode === 'firestore'
+                          ? 'Cloud'
+                          : item.cloudSaved === false
+                            ? 'Local only · not in Firebase'
+                            : 'Local'}
                       </span>
                       <PriorityBadge priority={item.priority} />
                     </div>

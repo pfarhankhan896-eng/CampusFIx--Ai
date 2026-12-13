@@ -211,9 +211,8 @@ service cloud.firestore {
       // Admins may read all complaint documents across campus.
       allow read: if isDocOwner() || isAdmin();
 
-      // Authenticated students may create a complaint only for their own UID,
-      // initialized to 'open' status, with strict field/type/size/timestamp checks.
-      allow create: if isAuthenticated() && isValidComplaint(request.resource.data);
+      // Complaint creation must use the trusted Vercel API.
+      allow create: if false;
 
       // Only authorized admins may update complaints, and only `status` + `updatedAt`.
       allow update: if isAdmin() && isValidAdminStatusUpdate();

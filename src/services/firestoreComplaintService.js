@@ -46,6 +46,10 @@ function mapFirestoreComplaint(docSnapshot) {
     trackingId: data.trackingId,
     uid: data.uid,
     studentEmail: data.studentEmail || '',
+    studentNameSource:
+      data.studentNameSource === 'firebase_profile'
+        ? 'firebase_profile'
+        : 'self_reported',
     studentName: data.studentName || '',
     contactInfo: data.contactInfo || '',
     title: data.title || '',
@@ -57,9 +61,9 @@ function mapFirestoreComplaint(docSnapshot) {
     photoName: data.photoName || null,
     photoUrl: data.photoUrl || null,
     photoDataUrl: null,
-    priority: data.priority || null,
-    aiAnalysis: data.aiAnalysis || null,
-    aiAnalysisStatus: data.aiAnalysisStatus || null,
+    priority: null,
+    aiAnalysis: null,
+    aiAnalysisStatus: 'unavailable',
     status: data.status || COMPLAINT_STATUSES.OPEN,
     storageMode: 'firestore',
     createdAt: data.createdAt || null,
