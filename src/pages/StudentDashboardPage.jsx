@@ -123,11 +123,6 @@ export default function StudentDashboardPage() {
 
   const displayName =
     user?.displayName?.trim() || user?.email || 'CampusFix student'
-  const displayedSelectedComplaint = selectedComplaint
-    ? complaints.find(
-        (item) => item.firestoreId === selectedComplaint.firestoreId
-      ) || selectedComplaint
-    : null
 
   const statisticCards = [
     {
@@ -403,9 +398,9 @@ export default function StudentDashboardPage() {
         </section>
       </div>
 
-      {displayedSelectedComplaint && (
+      {selectedComplaint && (
         <StudentComplaintDetailsModal
-          complaint={displayedSelectedComplaint}
+          complaint={selectedComplaint}
           onClose={() => setSelectedComplaint(null)}
         />
       )}

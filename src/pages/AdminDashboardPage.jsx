@@ -7,8 +7,8 @@ import { useAuth } from '../hooks/useAuth'
 import {
   getFirestoreErrorMessage,
   listAllFirestoreComplaints,
+  updateFirestoreComplaintStatus,
 } from '../services/firestoreComplaintService'
-import { updateComplaintStatus } from '../services/adminComplaintService'
 import {
   COMPLAINT_CATEGORIES,
   COMPLAINT_STATUSES,
@@ -116,42 +116,24 @@ export default function AdminDashboardPage() {
   const handleStatusUpdate = async (complaint, nextStatus) => {
     if (complaint.status === nextStatus || updatingId) return
 
-    let resolutionRemarks
-    if (nextStatus === COMPLAINT_STATUSES.RESOLVED) {
-      resolutionRemarks = window.prompt(
-        'Optional resolution remarks (maximum 2000 characters):'
-      )
-      if (resolutionRemarks === null) return
-    }
-
     setUpdatingId(complaint.firestoreId)
     setUpdateError('')
     setUpdateNotice('')
 
     try {
-      const updated = await updateComplaintStatus({
-        user,
-        complaintId: complaint.firestoreId,
-        status: nextStatus,
-        resolutionRemarks,
-      })
+      const updated = await updateFirestoreComplaintStatus(
+        complaint.firestoreId,
+        nextStatus
+      )
       setComplaints((prev) =>
         prev.map((item) =>
           item.firestoreId === complaint.firestoreId
-            ? {
-                ...item,
-                status: updated.status,
-                updatedAt: updated.updatedAt || item.updatedAt,
-                resolutionRemarks:
-                  updated.resolutionRemarks ?? item.resolutionRemarks,
-              }
+            ? { ...item, status: updated.status, updatedAt: updated.updatedAt }
             : item
         )
       )
       setUpdateNotice(
-        updated.changed === false
-          ? `${complaint.trackingId} already has the requested status.`
-          : `Updated ${complaint.trackingId} status to "${nextStatus.replace('_', ' ')}".`
+        `Updated ${complaint.trackingId} status to "${nextStatus.replace('_', ' ')}".`
       )
     } catch (error) {
       setUpdateError(
@@ -352,7 +334,7 @@ export default function AdminDashboardPage() {
                       <th className="px-4 py-3">Ticket & Date</th>
                       <th className="px-4 py-3">Issue, Location & AI Triage</th>
                       <th className="px-4 py-3">Student</th>
-                      <th className="px-4 py-3">Category</th>
+                      <th className="px-4 py-3">Category & Priority</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Update Status</th>
                     </tr>
@@ -402,11 +384,6 @@ export default function AdminDashboardPage() {
                         <td className="px-4 py-4 text-xs">
                           <p className="font-medium text-[var(--text-primary)]">
                             {complaint.studentName}
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                            {complaint.studentNameSource === 'firebase_profile'
-                              ? 'Firebase profile name'
-                              : 'Self-reported'}
                           </p>
                           {complaint.contactInfo && (
                             <p className="mt-0.5 text-[var(--text-muted)]">
@@ -484,11 +461,6 @@ export default function AdminDashboardPage() {
                         </span>
                         <span className="font-medium text-[var(--text-primary)]">
                           {complaint.studentName}
-                        </span>
-                        <span className="block text-[11px] text-[var(--text-muted)]">
-                          {complaint.studentNameSource === 'firebase_profile'
-                            ? 'Firebase profile name'
-                            : 'Self-reported'}
                         </span>
                       </div>
                       <div>

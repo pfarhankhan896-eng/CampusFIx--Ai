@@ -1,21 +1,42 @@
 import { COMPLAINT_STATUSES } from '../utilities/constants'
 import { generateTrackingId } from '../utilities/trackingId'
-import { validateAiAnalysisResult } from './aiService'
-import {
-  ComplaintSubmissionRequestError,
-  createIdempotencyKey,
-  submitComplaintRequest,
-} from './complaintSubmissionClient'
-import {
-  readLocalComplaints as readStoredComplaints,
-  runDurableComplaintSubmission,
-  writeLocalComplaints as writeStoredComplaints,
-} from './complaintSubmissionStorage'
 import { isFirebaseConfigured } from './firebase'
 import {
+  createFirestoreComplaint,
   getFirestoreErrorMessage,
   listStudentFirestoreComplaints,
 } from './firestoreComplaintService'
+
+const STORAGE_KEY = 'campusfix_complaints_v1'
+
+/**
+ * Safely read all stored complaints from browser localStorage.
+ * Existing localStorage complaints are preserved untouched when Firestore is active.
+ */
+function readStoredComplaints() {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function writeStoredComplaints(complaints) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(complaints))
+  } catch (error) {
+    if (error?.name === 'QuotaExceededError') {
+      throw new Error(
+        'Browser storage is full. Please remove or upload a smaller photo.'
+      )
+    }
+    throw new Error('Unable to save complaint to local browser storage.')
+  }
+}
 
 /**
  * Downscale and encode an uploaded image to a compact Data URL for localStorage/session preview.
@@ -149,64 +170,110 @@ export async function getComplaintByTrackingId(trackingId, options = {}) {
 }
 
 /**
- * Create a student complaint through the authenticated Vercel API when available.
- * Authenticated attempts keep a durable retry record and a clearly local-only
- * backup until the server confirms the submission.
+ * Create and persist a student complaint.
+ * Saves to Firestore when configured & authenticated (without base64 photo data).
+ * If Firestore fails, preserves the complaint locally in localStorage and returns
+ * cloudSaved: false with the exact error message so the UI never claims cloud success.
  *
  * @param {object} complaintData
  * @param {File|null} imageFile
- * @param {{ uid?: string, email?: string, getIdToken?: () => Promise<string> }} [authUser]
- * @param {{ idempotencyKey?: string, hasPhotoAttachment?: boolean, photoName?: string|null }} [options]
+ * @param {{ uid?: string, email?: string }} [authUser]
  * @returns {Promise<object>}
  */
 export async function createComplaint(
   complaintData,
   imageFile = null,
   authUser = null,
-  aiResult = null,
-  {
-    idempotencyKey,
-    hasPhotoAttachment: restoredHasPhotoAttachment = false,
-    photoName: restoredPhotoName = null,
-  } = {}
+  aiResult = null
 ) {
   const existingLocal = readStoredComplaints()
   const existingIds = existingLocal
     .map((item) => item.trackingId)
     .filter(Boolean)
 
-  const localTrackingId = generateTrackingId(existingIds)
+  let knownFirestoreIds = []
+  if (isFirebaseConfigured && authUser?.uid) {
+    try {
+      const cloudItems = await listStudentFirestoreComplaints(authUser.uid)
+      knownFirestoreIds = cloudItems
+        .map((item) => item.trackingId)
+        .filter(Boolean)
+    } catch {
+      // Ignore pre-check read failures; creation still attempts Firestore write below.
+    }
+  }
+
+  const trackingId = generateTrackingId([...existingIds, ...knownFirestoreIds])
 
   let photoDataUrl = null
-  const photoName = imageFile?.name || restoredPhotoName || null
-  const hasPhotoAttachment =
-    Boolean(imageFile) || Boolean(restoredHasPhotoAttachment)
+  const photoName = imageFile ? imageFile.name : null
 
   if (imageFile) {
     photoDataUrl = await encodeImageForPrototype(imageFile)
   }
 
-  const unverifiedAiAnalysis =
-    aiResult?.available === true
-      ? validateAiAnalysisResult(aiResult.analysis)
-      : null
+  const hasValidAi = Boolean(aiResult?.available && aiResult?.analysis)
   const aiFields = {
-    priority: null,
-    aiAnalysis: unverifiedAiAnalysis,
-    aiAnalysisStatus: unverifiedAiAnalysis ? 'unverified' : 'unavailable',
-    aiError:
-      !unverifiedAiAnalysis &&
-      typeof aiResult?.error === 'string' &&
-      aiResult.error.length <= 500
-        ? aiResult.error
-        : null,
+    priority: hasValidAi ? aiResult.analysis.priority : null,
+    aiAnalysis: hasValidAi ? aiResult.analysis : null,
+    aiAnalysisStatus: hasValidAi ? 'completed' : 'unavailable',
+    aiError: hasValidAi ? null : aiResult?.error || null,
+  }
+
+  if (isFirebaseConfigured && authUser?.uid) {
+    try {
+      const cloudRecord = await createFirestoreComplaint({
+        trackingId,
+        uid: authUser.uid,
+        studentEmail: authUser.email || '',
+        complaintData,
+        hasPhotoAttachment: Boolean(imageFile),
+        photoName,
+        aiResult,
+      })
+
+      return {
+        ...cloudRecord,
+        ...aiFields,
+        photoDataUrl,
+        cloudSaved: true,
+        cloudError: null,
+      }
+    } catch (error) {
+      const cloudError = getFirestoreErrorMessage(error)
+      const localBackup = {
+        id: trackingId,
+        trackingId,
+        uid: authUser.uid,
+        studentEmail: authUser.email || '',
+        studentName: complaintData.studentName.trim(),
+        contactInfo: complaintData.contactInfo?.trim() || '',
+        title: complaintData.title.trim(),
+        description: complaintData.description.trim(),
+        building: complaintData.building,
+        locationDetails: complaintData.locationDetails.trim(),
+        category: complaintData.category,
+        hasPhotoAttachment: Boolean(imageFile),
+        photoDataUrl,
+        photoName,
+        photoUrl: null,
+        ...aiFields,
+        status: COMPLAINT_STATUSES.OPEN,
+        storageMode: 'localStorage_fallback',
+        cloudSaved: false,
+        cloudError,
+        createdAt: new Date().toISOString(),
+      }
+
+      writeStoredComplaints([localBackup, ...existingLocal])
+      return localBackup
+    }
   }
 
   const localComplaint = {
-    id: localTrackingId,
-    trackingId: localTrackingId,
+    id: trackingId,
+    trackingId,
     uid: authUser?.uid || null,
-    studentNameSource: 'self_reported',
     studentName: complaintData.studentName.trim(),
     contactInfo: complaintData.contactInfo?.trim() || '',
     title: complaintData.title.trim(),
@@ -214,7 +281,7 @@ export async function createComplaint(
     building: complaintData.building,
     locationDetails: complaintData.locationDetails.trim(),
     category: complaintData.category,
-    hasPhotoAttachment,
+    hasPhotoAttachment: Boolean(imageFile),
     photoDataUrl,
     photoName,
     photoUrl: null,
@@ -222,89 +289,8 @@ export async function createComplaint(
     status: COMPLAINT_STATUSES.OPEN,
     storageMode: 'localStorage',
     cloudSaved: false,
-    cloudError:
-      'Firebase is not configured or the user is not signed in. This complaint is stored only in this browser.',
+    cloudError: 'Firebase Firestore is not configured or user is not signed in.',
     createdAt: new Date().toISOString(),
-  }
-
-  if (isFirebaseConfigured && authUser?.uid) {
-    const submissionKey = idempotencyKey || createIdempotencyKey()
-    const pendingAttempt = {
-      idempotencyKey: submissionKey,
-      complaintData: {
-        studentName: complaintData.studentName,
-        contactInfo: complaintData.contactInfo || '',
-        title: complaintData.title,
-        category: complaintData.category,
-        building: complaintData.building,
-        locationDetails: complaintData.locationDetails,
-        description: complaintData.description,
-      },
-      hasPhotoAttachment,
-      photoName,
-      aiResult,
-    }
-
-    const payload = await runDurableComplaintSubmission({
-      uid: authUser.uid,
-      attempt: pendingAttempt,
-      localBackup: localComplaint,
-      sendRequest: async () => {
-        if (typeof authUser.getIdToken !== 'function') {
-          throw new ComplaintSubmissionRequestError(
-            'Please sign in again before submitting your complaint.',
-            { retryable: true }
-          )
-        }
-
-        let idToken
-        try {
-          idToken = await authUser.getIdToken()
-        } catch {
-          throw new ComplaintSubmissionRequestError(
-            'Could not confirm your sign-in. Retry submission with the same details.',
-            { retryable: true }
-          )
-        }
-
-        return submitComplaintRequest({
-          idToken,
-          idempotencyKey: submissionKey,
-          body: {
-            complaintData: pendingAttempt.complaintData,
-            hasPhotoAttachment,
-            photoName,
-            aiResult,
-          },
-        })
-      },
-    })
-
-    return {
-      id: payload.complaintId,
-      firestoreId: payload.complaintId,
-      trackingId: payload.trackingId,
-      uid: authUser.uid,
-      studentEmail: authUser.email || '',
-      studentName: payload.studentName,
-      studentNameSource: payload.studentNameSource,
-      contactInfo: complaintData.contactInfo?.trim() || '',
-      title: complaintData.title.trim(),
-      description: complaintData.description.trim(),
-      building: complaintData.building,
-      locationDetails: complaintData.locationDetails.trim(),
-      category: complaintData.category,
-      hasPhotoAttachment,
-      photoName,
-      photoUrl: null,
-      ...aiFields,
-      photoDataUrl,
-      status: COMPLAINT_STATUSES.OPEN,
-      storageMode: 'firestore',
-      cloudSaved: true,
-      cloudError: null,
-      createdAt: new Date().toISOString(),
-    }
   }
 
   writeStoredComplaints([localComplaint, ...existingLocal])

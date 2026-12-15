@@ -38,7 +38,7 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
         ) : (
           <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200">
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />
-            Local Only • Not Submitted to Firebase
+            Cloud Save Failed • Preserved Locally
           </span>
         )}
         <StatusBadge status={complaint.status} label="Open" />
@@ -47,12 +47,12 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
         {isCloudSaved
           ? 'Report submitted successfully'
-          : 'Saved locally only (not submitted to Firebase)'}
+          : 'Saved locally (cloud sync failed)'}
       </h1>
       <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
         {isCloudSaved
           ? 'Your complaint has been saved to Cloud Firestore under your student account. Keep your tracking ID below for reference.'
-          : 'Your complaint is preserved in this browser only. It has not been submitted to Cloud Firestore.'}
+          : 'We could not write to Cloud Firestore, so your complaint was preserved locally in this browser to prevent data loss.'}
       </p>
 
       {/* Explicit Cloud Failure Error Banner */}
@@ -61,9 +61,9 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
           role="alert"
           className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-relaxed text-rose-800 dark:border-rose-700/60 dark:bg-rose-950/50 dark:text-rose-200"
         >
-          <span className="font-semibold">Local-only status:</span>{' '}
+          <span className="font-semibold">Firestore Error:</span>{' '}
           {complaint.cloudError ||
-            'Unable to reach the cloud submission API. Complaint preserved in localStorage.'}
+            'Unable to save to Cloud Firestore. Complaint preserved in localStorage.'}
         </div>
       )}
 
@@ -130,11 +130,6 @@ export default function SubmissionSuccessCard({ complaint, onReset }) {
           </span>
           <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
             {complaint.studentName}
-          </p>
-          <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-            {complaint.studentNameSource === 'firebase_profile'
-              ? 'Firebase profile name'
-              : 'Self-reported name'}
           </p>
           {complaint.contactInfo && (
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">

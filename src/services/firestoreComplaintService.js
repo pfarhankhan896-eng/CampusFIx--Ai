@@ -1,9 +1,12 @@
 import {
+  addDoc,
   collection,
+  doc,
   getDocs,
   onSnapshot,
-  orderBy,
   query,
+  serverTimestamp,
+  updateDoc,
   where,
 } from 'firebase/firestore'
 import { COMPLAINT_STATUSES } from '../utilities/constants'
@@ -44,10 +47,6 @@ function mapFirestoreComplaint(docSnapshot) {
     uid: data.uid,
     studentEmail: data.studentEmail || '',
     studentName: data.studentName || '',
-    studentNameSource:
-      data.studentNameSource === 'firebase_profile'
-        ? 'firebase_profile'
-        : 'self_reported',
     contactInfo: data.contactInfo || '',
     title: data.title || '',
     description: data.description || '',
@@ -58,9 +57,9 @@ function mapFirestoreComplaint(docSnapshot) {
     photoName: data.photoName || null,
     photoUrl: data.photoUrl || null,
     photoDataUrl: null,
-    priority: null,
-    aiAnalysis: null,
-    aiAnalysisStatus: 'unavailable',
+    priority: data.priority || null,
+    aiAnalysis: data.aiAnalysis || null,
+    aiAnalysisStatus: data.aiAnalysisStatus || null,
     status: data.status || COMPLAINT_STATUSES.OPEN,
     storageMode: 'firestore',
     createdAt: data.createdAt || null,
@@ -74,6 +73,72 @@ function mapFirestoreComplaint(docSnapshot) {
     activityHistory: Array.isArray(data.activityHistory)
       ? data.activityHistory
       : null,
+  }
+}
+
+/**
+ * Save a complaint document to Firestore under the authenticated student's UID.
+ * Intentionally excludes base64 image data until Firebase Storage is configured.
+ */
+export async function createFirestoreComplaint({
+  trackingId,
+  uid,
+  studentEmail = '',
+  complaintData,
+  hasPhotoAttachment = false,
+  photoName = null,
+  aiResult = null,
+}) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase Firestore is not configured.')
+  }
+  if (!uid) {
+    throw new Error('Authenticated user UID is required to save to Firestore.')
+  }
+
+  const hasValidAi = Boolean(aiResult?.available && aiResult?.analysis)
+
+  const payload = {
+    trackingId,
+    uid,
+    studentEmail: String(studentEmail || '').trim(),
+    studentName: complaintData.studentName.trim(),
+    contactInfo: complaintData.contactInfo?.trim() || '',
+    title: complaintData.title.trim(),
+    description: complaintData.description.trim(),
+    building: complaintData.building,
+    locationDetails: complaintData.locationDetails.trim(),
+    category: complaintData.category,
+    hasPhotoAttachment: Boolean(hasPhotoAttachment),
+    photoName: photoName || null,
+    photoUrl: null,
+    status: COMPLAINT_STATUSES.OPEN,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...(hasValidAi
+      ? {
+          priority: aiResult.analysis.priority,
+          aiAnalysis: aiResult.analysis,
+          aiAnalysisStatus: 'completed',
+        }
+      : {
+          aiAnalysisStatus: 'unavailable',
+        }),
+  }
+
+  const docRef = await addDoc(collection(db, COMPLAINTS_COLLECTION), payload)
+
+  return {
+    ...payload,
+    id: docRef.id,
+    firestoreId: docRef.id,
+    photoDataUrl: null,
+    priority: hasValidAi ? aiResult.analysis.priority : null,
+    aiAnalysis: hasValidAi ? aiResult.analysis : null,
+    aiAnalysisStatus: hasValidAi ? 'completed' : 'unavailable',
+    aiError: hasValidAi ? null : aiResult?.error || null,
+    storageMode: 'firestore',
+    createdAt: new Date().toISOString(),
   }
 }
 
@@ -130,50 +195,7 @@ export function subscribeStudentFirestoreComplaints(uid, onComplaints, onError) 
   )
 }
 
-/**
- * Subscribe to status changes for a complaint. Firestore rules restrict this
- * query to the complaint owner or an authorized admin.
- */
-export function subscribeComplaintStatusHistory(
-  complaintId,
-  onHistory,
-  onError
-) {
-  if (!isFirebaseConfigured || !db) {
-    throw new Error('Firebase Firestore is not configured.')
-  }
-  if (!complaintId) {
-    throw new Error('Complaint document ID is required.')
-  }
-
-  const historyQuery = query(
-    collection(db, COMPLAINTS_COLLECTION, complaintId, 'statusHistory'),
-    orderBy('changedAt', 'asc')
-  )
-
-  return onSnapshot(
-    historyQuery,
-    (snapshot) => {
-      onHistory(
-        snapshot.docs.map((eventSnapshot) => {
-          const event = eventSnapshot.data()
-          return {
-            id: eventSnapshot.id,
-            fromStatus: event.fromStatus || null,
-            toStatus: event.toStatus || null,
-            changedAt: event.changedAt || null,
-            changedByUid: event.changedByUid || null,
-            resolutionRemarks:
-              typeof event.resolutionRemarks === 'string'
-                ? event.resolutionRemarks
-                : null,
-          }
-        })
-      )
-    },
-    onError
-  )
-}
+const ALLOWED_STATUS_VALUES = new Set(Object.values(COMPLAINT_STATUSES))
 
 /**
  * Fetch all campus complaints from Firestore for authorized admins.
@@ -190,4 +212,32 @@ export async function listAllFirestoreComplaints() {
   return items.sort(
     (a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt)
   )
+}
+
+/**
+ * Update a complaint's workflow status in Firestore (admin-only per rules).
+ * Only updates `status` and `updatedAt` (serverTimestamp).
+ */
+export async function updateFirestoreComplaintStatus(complaintId, nextStatus) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase Firestore is not configured.')
+  }
+  if (!complaintId) {
+    throw new Error('Complaint document ID is required.')
+  }
+  if (!ALLOWED_STATUS_VALUES.has(nextStatus)) {
+    throw new Error(`Invalid complaint status: ${nextStatus}`)
+  }
+
+  const complaintRef = doc(db, COMPLAINTS_COLLECTION, complaintId)
+  await updateDoc(complaintRef, {
+    status: nextStatus,
+    updatedAt: serverTimestamp(),
+  })
+
+  return {
+    id: complaintId,
+    status: nextStatus,
+    updatedAt: new Date().toISOString(),
+  }
 }

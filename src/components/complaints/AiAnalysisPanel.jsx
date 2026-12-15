@@ -15,7 +15,7 @@ export function PriorityBadge({ priority }) {
     <span
       className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-200 ${style}`}
     >
-      Unverified priority: {priority}
+      Priority: {priority}
     </span>
   )
 }
@@ -26,10 +26,7 @@ export default function AiAnalysisPanel({
   aiError,
   compact = false,
 }) {
-  if (
-    ['completed', 'unverified'].includes(aiAnalysisStatus) &&
-    aiAnalysis
-  ) {
+  if (aiAnalysisStatus === 'completed' && aiAnalysis) {
     return (
       <div
         className={`rounded-lg border border-[var(--accent-border)] bg-[var(--accent-tint)] transition-colors duration-200 ${
@@ -38,7 +35,7 @@ export default function AiAnalysisPanel({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)]">
-            Unverified AI Preview
+            AI Triage Analysis
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <PriorityBadge priority={aiAnalysis.priority} />
@@ -54,11 +51,6 @@ export default function AiAnalysisPanel({
           }`}
         >
           {aiAnalysis.summary}
-        </p>
-
-        <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-          Informational only; this client-generated result is not used for
-          trusted priority or administrative decisions.
         </p>
 
         <div className="mt-2.5 grid gap-2 border-t border-[var(--accent-border)] pt-2.5 text-xs sm:grid-cols-2">
@@ -92,7 +84,7 @@ export default function AiAnalysisPanel({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-amber-800 dark:text-amber-200">
-            No Trusted AI Analysis
+            AI Analysis Unavailable
           </span>
           <span className="text-xs text-amber-700 dark:text-amber-300">
             Manual Review
@@ -100,7 +92,7 @@ export default function AiAnalysisPanel({
         </div>
         <p className="mt-1 text-xs leading-relaxed text-amber-800 dark:text-amber-200/90">
           {aiError ||
-            'No server-verified AI analysis is stored for this complaint. Review the submitted details manually.'}
+            'Gemini AI triage was unavailable when this complaint was submitted. The complaint was saved without AI metadata.'}
         </p>
       </div>
     )
